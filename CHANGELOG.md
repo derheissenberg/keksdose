@@ -1,0 +1,17 @@
+# Change log
+
+What changed for somebody who uses Keksdose. Newest first.
+
+## 0.1.0
+
+The first public version. It is not on npm yet.
+
+- A kind of storage that a page does not let the scan list is named in the report's blind spots, and not taken for empty.
+- `scan` crawls a site in every consent state: the sitemap, every linked page and the pages the config names. `--max-pages` and `--delay` change one run, `--target` scans a local build or a preview as if it were the site.
+- `init`, `diff`, `update` and `run` keep the register in the site's own repository and report what changed: `NEW`, `GONE`, `CHANGED`, `LEAK`, `UNCLASSIFIED`, `UNCONFIRMED`, `NOTICE`.
+- `notice` writes the cookie table for the privacy notice in German and English. With `notice.credit` the line "Powered by Keksdose" stands below it.
+- A site that stores only necessary things asks nobody: no banner and no consent script, only the cookie table, the legal links and the daily check.
+- `consent-config` and the consent script: a banner with two identical buttons, settings, withdrawal, two languages, a dialog that locks the page or a bar that does not, and the optional label "Powered by Keksdose" (`consent.credit`).
+- `gtm audit` and `gtm recipe` check the consent requirement of every tag in a Google Tag Manager container and write a checklist.
+- `action/keksdose.yml`: the daily check for GitHub, which opens one pull request when something changed.
+- The cookie knowledge comes from the Open Cookie Database, 2,302 entries.

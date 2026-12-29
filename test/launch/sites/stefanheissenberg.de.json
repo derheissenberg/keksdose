@@ -1,0 +1,73 @@
+{
+  "site": "https://www.stefanheissenberg.de",
+  "github": "derheissenberg/stefanheissenberg.de",
+  "gtm": {
+    "containerId": "GTM-P5RNDLZ",
+    "measurementId": "G-5BG83GKH81"
+  },
+  "legal": {
+    "privacy": {
+      "de": "/datenschutz",
+      "en": "/privacy"
+    },
+    "imprint": {
+      "de": "/impressum",
+      "en": "/impress"
+    }
+  },
+  "analyticsCookies": [
+    "_ga",
+    "_ga_*"
+  ],
+  "noticeNames": [
+    "Google Analytics"
+  ],
+  "imprintShows": [
+    "Stefan Heißenberg",
+    "hallo@stefanheissenberg.de"
+  ],
+  "addressMissing": [
+    "Anschrift offen",
+    "Address missing"
+  ],
+  "addressPattern": "\\b\\d{5} \\S",
+  "menu": {
+    "below": 860,
+    "open": "button[aria-label=\"Open menu\"]",
+    "dialog": "dialog.site-menu"
+  },
+  "neverSend": [
+    {
+      "what": "the chat",
+      "host": "applicaiton.vercel.app"
+    },
+    {
+      "what": "the letter form",
+      "path": "/api/contact"
+    }
+  ],
+  "chat": {
+    "host": "applicaiton.vercel.app",
+    "input": "#ask",
+    "send": "button[aria-label=\"Send question\"]"
+  },
+  "language": "en",
+  "labels": {
+    "de": {
+      "reject": "Alle ablehnen",
+      "accept": "Alle akzeptieren"
+    },
+    "en": {
+      "reject": "Reject all",
+      "accept": "Accept all"
+    }
+  },
+  "widths": [
+    390,
+    1280
+  ],
+  "withoutLegalLinks": {
+    "404": "Decided by the site's owner on 2026-12-28: the 404 page is being reworked and is out of scope for now."
+  },
+  "withoutBanner": {}
+}

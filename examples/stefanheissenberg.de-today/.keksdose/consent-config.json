@@ -1,0 +1,84 @@
+{
+  "schema": "keksdose/consent-config@1",
+  "version": "a1fb793abded",
+  "mode": "after-consent",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "privacyUrl": {
+    "de": "/datenschutz",
+    "en": "/privacy"
+  },
+  "imprintUrl": {
+    "de": "/impressum",
+    "en": "/impress"
+  },
+  "gtm": {
+    "id": "GTM-P5RNDLZ",
+    "loadWhen": [
+      "analytics",
+      "marketing"
+    ]
+  },
+  "categories": [
+    "necessary",
+    "analytics"
+  ],
+  "items": [
+    {
+      "kind": "cookie",
+      "pattern": "_ga_*",
+      "match": "prefix",
+      "category": "analytics",
+      "vendor": "Google Analytics",
+      "purpose": {
+        "de": "Fasst die Seitenaufrufe eines Besuchs zusammen und zählt die Besuche.",
+        "en": "Holds the page views of one visit together and counts visits."
+      },
+      "lifetime": {
+        "en": "2 years (measured in the browser: 400 days)",
+        "de": "2 Jahre (im Browser gemessen: 400 Tage)"
+      }
+    },
+    {
+      "kind": "cookie",
+      "pattern": "_ga",
+      "match": "exact",
+      "category": "analytics",
+      "vendor": "Google Analytics",
+      "purpose": {
+        "de": "Unterscheidet Besucherinnen und Besucher anhand einer zufälligen Nummer und erkennt einen Browser wieder.",
+        "en": "Tells visitors apart by a random number and recognises a browser on later visits."
+      },
+      "lifetime": {
+        "en": "2 years (measured in the browser: 400 days)",
+        "de": "2 Jahre (im Browser gemessen: 400 Tage)"
+      }
+    },
+    {
+      "kind": "cookie",
+      "pattern": "keksdose_consent",
+      "match": "exact",
+      "category": "necessary",
+      "vendor": "Keksdose",
+      "purpose": {
+        "de": "Merkt sich Ihre Auswahl zu Cookies.",
+        "en": "Remembers your cookie choice."
+      },
+      "lifetime": {
+        "en": "180 days",
+        "de": "180 Tage"
+      }
+    }
+  ],
+  "texts": {
+    "de": {
+      "note": "Google Analytics: Google kann Daten auch außerhalb des Europäischen Wirtschaftsraums verarbeiten, zum Beispiel in den USA."
+    },
+    "en": {
+      "note": "Google Analytics: Google may also process data outside the European Economic Area, for example in the USA."
+    }
+  },
+  "credit": true
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "keksdose/gtm-tags@1",
+  "source": {
+    "name": "keksdose",
+    "license": "MIT",
+    "about": "Tag Manager tag types and what they store. Written by hand on 2026-12-21. The types googtag and gaawe were seen in a real public container script; the others are from working knowledge, because Google's tag dictionary page was not available. A type that is missing here is reported as unknown, never passed in silence."
+  },
+  "tags": [
+    { "type": "googtag", "idPrefix": "G-", "vendor": "google-analytics", "vendorName": "Google Analytics", "category": "analytics", "expects": ["_ga", "_ga_*"] },
+    { "type": "googtag", "idPrefix": "AW-", "vendor": "google-ads", "vendorName": "Google Ads", "category": "marketing", "expects": ["_gcl_au", "_gcl_aw"] },
+    { "type": "googtag", "idPrefix": "DC-", "vendor": "doubleclick-google-marketing", "vendorName": "DoubleClick/Google Marketing", "category": "marketing", "expects": ["_gcl_au", "_gcl_dc", "IDE"] },
+    { "type": "gaawc", "vendor": "google-analytics", "vendorName": "Google Analytics", "category": "analytics", "expects": ["_ga", "_ga_*"] },
+    { "type": "gaawe", "vendor": "google-analytics", "vendorName": "Google Analytics", "category": "analytics", "expects": ["_ga", "_ga_*"] },
+    { "type": "ua", "vendor": "google-analytics", "vendorName": "Google Analytics", "category": "analytics", "expects": ["_ga", "_gid", "_gat*"] },
+    { "type": "gclidw", "vendor": "google-ads", "vendorName": "Google Ads", "category": "marketing", "expects": ["_gcl_au", "_gcl_aw", "_gcl_dc"] },
+    { "type": "awct", "vendor": "google-ads", "vendorName": "Google Ads", "category": "marketing", "expects": ["_gcl_au", "_gcl_aw", "IDE"] },
+    { "type": "sp", "vendor": "google-ads", "vendorName": "Google Ads", "category": "marketing", "expects": ["_gcl_au", "IDE"] },
+    { "type": "flc", "vendor": "doubleclick-google-marketing", "vendorName": "DoubleClick/Google Marketing", "category": "marketing", "expects": ["_gcl_au", "_gcl_dc", "IDE"] },
+    { "type": "fls", "vendor": "doubleclick-google-marketing", "vendorName": "DoubleClick/Google Marketing", "category": "marketing", "expects": ["_gcl_au", "_gcl_dc", "IDE"] }
+  ],
+  "listeners": ["cl", "evl", "fsl", "hl", "jel", "lcl", "sdl", "tg", "tl", "ytl"]
+}

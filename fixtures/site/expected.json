@@ -1,0 +1,54 @@
+{
+  "about": "Ground truth for the fixture server next to this file: what it stores, on which host, in which consent state. Checked in a real Chromium on 2026-12-21 (docs/acceptance.md). {site} stands for the shop being scanned: leaky or gated.",
+  "port": 4810,
+  "aliases": { "copy.localhost": "The gated shop under a second name, for scans with --target (2026-12-25). It stores the same items in the same states, on copy.localhost instead of gated.localhost. Its sitemap names gated.localhost." },
+  "switches": { "moved": "Gated shop only (2026-12-25): /privacy answers 301 and sends the visitor to /legal/privacy, an address the banner's config does not name, so the banner locks the notice there. Nothing stored changes.", "missing": "Gated shop only (2026-12-25, after the review): the listed paths answer 404. Since then the gated shop answers every address it does not have with an HTML page of its own that carries the banner, status 404, as a framework does; before, a plain-text 404. No page of the ground truth is affected." },
+  "items": {
+    "fx_session": { "kind": "cookie", "name": "fx_session", "pattern": "fx_session", "domain": "{site}.localhost", "party": "first", "category": "necessary", "vendor": "fixture-shop", "httpOnly": true, "session": true, "lifetimeDays": null, "setBy": { "via": "http", "host": "{site}.localhost" } },
+    "fx_cart": { "kind": "cookie", "name": "fx_cart", "pattern": "fx_cart", "domain": "{site}.localhost", "party": "first", "category": "necessary", "vendor": "fixture-shop", "httpOnly": false, "session": false, "lifetimeDays": 7, "setBy": { "via": "script", "host": "{site}.localhost" }, "journey": "add-to-cart" },
+    "fx_tab": { "kind": "sessionStorage", "name": "fx_tab", "pattern": "fx_tab", "domain": "{site}.localhost", "party": "first", "category": "necessary", "vendor": "fixture-shop" },
+    "keksdose_consent": { "kind": "cookie", "name": "keksdose_consent", "pattern": "keksdose_consent", "domain": "{site}.localhost", "party": "first", "category": "necessary", "vendor": "keksdose", "httpOnly": false, "session": false, "lifetimeDays": 180, "setBy": { "via": "script", "host": "{site}.localhost" } },
+    "fx_lang": { "kind": "cookie", "name": "fx_lang", "pattern": "fx_lang", "domain": "{site}.localhost", "party": "first", "category": "functional", "vendor": "fixture-shop", "httpOnly": false, "session": false, "lifetimeDays": 30, "setBy": { "via": "script", "host": "{site}.localhost" } },
+    "fx_theme": { "kind": "localStorage", "name": "fx_theme", "pattern": "fx_theme", "domain": "{site}.localhost", "party": "first", "category": "functional", "vendor": "fixture-shop" },
+    "fx_embed": { "kind": "cookie", "name": "fx_embed", "pattern": "fx_embed", "domain": "media.localhost", "party": "third", "category": "functional", "vendor": "fixture-media", "httpOnly": false, "secure": true, "sameSite": "None", "session": false, "lifetimeDays": 30, "setBy": { "via": "http", "host": "media.localhost" } },
+    "_ga": { "kind": "cookie", "name": "_ga", "pattern": "_ga", "domain": "{site}.localhost", "party": "first", "category": "analytics", "vendor": "google-analytics", "httpOnly": false, "session": false, "lifetimeDays": 400, "setBy": { "via": "script", "host": "tracker.localhost" } },
+    "_ga_*": { "kind": "cookie", "name": "_ga_FX1234567", "pattern": "_ga_*", "domain": "{site}.localhost", "party": "first", "category": "analytics", "vendor": "google-analytics", "httpOnly": false, "session": false, "lifetimeDays": 400, "setBy": { "via": "script", "host": "tracker.localhost" } },
+    "fx_db": { "kind": "indexedDB", "name": "fx_db", "pattern": "fx_db", "domain": "{site}.localhost", "party": "first", "category": "analytics", "vendor": "fixture-analytics" },
+    "_gcl_au": { "kind": "cookie", "name": "_gcl_au", "pattern": "_gcl_au", "domain": "{site}.localhost", "party": "first", "category": "marketing", "vendor": "google", "httpOnly": false, "session": false, "lifetimeDays": 90, "setBy": { "via": "script", "host": "tracker.localhost" } },
+    "fx_3p": { "kind": "cookie", "name": "fx_3p", "pattern": "fx_3p", "domain": "tracker.localhost", "party": "third", "category": "marketing", "vendor": "fixture-ads", "httpOnly": false, "secure": true, "sameSite": "None", "session": false, "lifetimeDays": 90, "setBy": { "via": "http", "host": "tracker.localhost" } },
+    "fx_mystery": { "kind": "cookie", "name": "fx_mystery", "pattern": "fx_mystery", "domain": "{site}.localhost", "party": "first", "category": "unclassified", "vendor": null, "httpOnly": false, "session": false, "lifetimeDays": 1, "setBy": { "via": "script", "host": "{site}.localhost" } }
+  },
+  "sites": {
+    "leaky": {
+      "pages": { "/": "sitemap", "/about": "sitemap", "/video": "sitemap", "/privacy": "sitemap", "/deep/only-in-sitemap": "sitemap", "/shop": "crawl" },
+      "states": {
+        "fresh": {
+          "items": ["fx_session", "fx_cart", "fx_tab", "fx_lang", "fx_theme", "fx_embed", "_ga", "_ga_*", "fx_db", "_gcl_au", "fx_3p", "fx_mystery"],
+          "thirdPartyHosts": ["media.localhost", "tracker.localhost"]
+        }
+      }
+    },
+    "gated": {
+      "pages": { "/": "sitemap", "/about": "sitemap", "/video": "sitemap", "/privacy": "sitemap", "/deep/only-in-sitemap": "sitemap", "/shop": "crawl", "/imprint": "crawl" },
+      "states": {
+        "fresh": {
+          "why": "Before a choice the banner locks the page, so nobody can put something into the cart: fx_cart appears only after a choice.",
+          "items": ["fx_session", "fx_tab"],
+          "thirdPartyHosts": []
+        },
+        "reject-all": { "items": ["fx_session", "fx_cart", "fx_tab", "keksdose_consent"], "thirdPartyHosts": [] },
+        "accept-all": {
+          "items": ["fx_session", "fx_cart", "fx_tab", "keksdose_consent", "fx_lang", "fx_theme", "fx_embed", "_ga", "_ga_*", "fx_db", "_gcl_au", "fx_3p"],
+          "thirdPartyHosts": ["media.localhost", "tracker.localhost"]
+        },
+        "only:functional": { "items": ["fx_session", "fx_cart", "fx_tab", "keksdose_consent", "fx_lang", "fx_theme", "fx_embed"], "thirdPartyHosts": ["media.localhost"] },
+        "only:analytics": { "items": ["fx_session", "fx_cart", "fx_tab", "keksdose_consent", "_ga", "_ga_*", "fx_db"], "thirdPartyHosts": ["tracker.localhost"] },
+        "only:marketing": { "items": ["fx_session", "fx_cart", "fx_tab", "keksdose_consent", "_gcl_au", "fx_3p"], "thirdPartyHosts": ["tracker.localhost"] }
+      }
+    },
+    "empty": {
+      "pages": { "/": "sitemap", "/about": "sitemap" },
+      "states": { "fresh": { "items": [], "thirdPartyHosts": [] } }
+    }
+  }
+}

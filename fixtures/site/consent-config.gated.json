@@ -1,0 +1,27 @@
+{
+  "schema": "keksdose/consent-config@1",
+  "version": "fx-1",
+  "mode": "after-consent",
+  "privacyUrl": "/privacy",
+  "imprintUrl": "/imprint",
+  "gtm": {
+    "id": "GTM-FXGATED",
+    "src": "http://tracker.localhost:{port}/gtm.js",
+    "loadWhen": ["analytics", "marketing"]
+  },
+  "categories": ["necessary", "functional", "analytics", "marketing"],
+  "items": [
+    { "kind": "cookie", "pattern": "fx_session", "match": "exact", "category": "necessary", "vendor": "Fixture Shop" },
+    { "kind": "cookie", "pattern": "fx_cart", "match": "exact", "category": "necessary", "vendor": "Fixture Shop" },
+    { "kind": "sessionStorage", "pattern": "fx_tab", "match": "exact", "category": "necessary", "vendor": "Fixture Shop" },
+    { "kind": "cookie", "pattern": "keksdose_consent", "match": "exact", "category": "necessary", "vendor": "Keksdose" },
+    { "kind": "cookie", "pattern": "fx_lang", "match": "exact", "category": "functional", "vendor": "Fixture Shop" },
+    { "kind": "localStorage", "pattern": "fx_theme", "match": "exact", "category": "functional", "vendor": "Fixture Shop" },
+    { "kind": "cookie", "pattern": "fx_embed", "match": "exact", "category": "functional", "vendor": "Fixture Media", "domain": "media.localhost" },
+    { "kind": "cookie", "pattern": "_ga", "match": "exact", "category": "analytics", "vendor": "Google Analytics" },
+    { "kind": "cookie", "pattern": "_ga_*", "match": "prefix", "category": "analytics", "vendor": "Google Analytics" },
+    { "kind": "indexedDB", "pattern": "fx_db", "match": "exact", "category": "analytics", "vendor": "Fixture Analytics" },
+    { "kind": "cookie", "pattern": "_gcl_au", "match": "exact", "category": "marketing", "vendor": "Google" },
+    { "kind": "cookie", "pattern": "fx_3p", "match": "exact", "category": "marketing", "vendor": "Fixture Ads", "domain": "tracker.localhost" }
+  ]
+}

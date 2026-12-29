@@ -1,0 +1,21 @@
+knowledge/open-cookie-database.json is derived from the Open Cookie Database.
+
+  Source:  https://github.com/jkwakman/Open-Cookie-Database
+  Commit:  f4c74cb948703ec7392f541c75812b6ed97a3512
+  Licence: Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
+
+It is not covered by the MIT licence of this repository.
+
+What was changed:
+
+- Converted from CSV to JSON. Only the name, platform, category, domain, description,
+  retention period and wildcard columns are kept.
+- The category was mapped: Analytics to "analytics", Marketing to "marketing",
+  Personalization to "functional", and Functional, Security and Necessary to "necessary".
+  The source's own label is kept in "original" where it differs.
+- A vendor id was derived from the platform name.
+- Names that end in "*" or in a placeholder were turned into wildcards.
+- 11 wildcards of three characters or fewer count as exact names only, because
+  they would match names that have nothing to do with the vendor.
+- White space around names and inside descriptions was cleaned up.
+- The word "compliant" was taken out of descriptions, because this tool never uses it.

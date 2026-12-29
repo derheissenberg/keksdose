@@ -1,0 +1,31 @@
+{
+  "site": "http://gated.localhost:4840",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "crawl": {
+    "maxPages": 20
+  },
+  "journeys": [
+    {
+      "name": "add-to-cart",
+      "url": "/",
+      "steps": [
+        {
+          "click": "#add-to-cart"
+        }
+      ]
+    }
+  ],
+  "consent": {
+    "adapter": "keksdose",
+    "imprintUrl": "/imprint"
+  },
+  "knowledge": [
+    "../../../fixtures/kb/fixture-kb.json"
+  ],
+  "notice": {
+    "url": "/privacy"
+  }
+}

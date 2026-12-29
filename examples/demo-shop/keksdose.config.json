@@ -1,0 +1,8 @@
+{
+  "site": "http://leaky.localhost:4840",
+  "languages": ["en", "de"],
+  "crawl": { "maxPages": 20 },
+  "journeys": [{ "name": "add-to-cart", "url": "/", "steps": [{ "click": "#add-to-cart" }] }],
+  "consent": { "adapter": "none" },
+  "notice": { "url": "/privacy" }
+}

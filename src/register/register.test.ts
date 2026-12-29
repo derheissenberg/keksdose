@@ -1,0 +1,245 @@
+import { describe, expect, it } from 'vitest';
+import type { FindingsFile, ObservedItem, Observation, Register, StateFile } from '../contract.js';
+import { Knowledge } from '../knowledge/index.js';
+import { diffItems, nextState, tagManagerFindings } from './diff.js';
+import { initRegister } from './init.js';
+import { renderReport } from './report.js';
+import { updateRegister } from './update.js';
+
+const knowledge = new Knowledge([
+  {
+    schema: 'keksdose/knowledge@1',
+    source: { name: 'test', license: 'MIT' },
+    entries: [
+      { name: '_stat', match: 'exact', vendor: 'stats', vendorName: 'Stats', category: 'analytics', retention: '30 days' },
+      { name: 'login', match: 'exact', vendor: 'site', vendorName: 'Site', category: 'necessary' },
+    ],
+  },
+]);
+
+const item = (name: string, more: Partial<ObservedItem> = {}): ObservedItem => ({
+  id: `cookie:${name}@example.com`,
+  kind: 'cookie',
+  name,
+  pattern: name,
+  match: 'exact',
+  domain: 'example.com',
+  party: 'first',
+  session: false,
+  lifetimeDays: 30,
+  states: ['fresh'],
+  pages: ['/'],
+  setBy: { via: 'script', host: 'example.com' },
+  ...more,
+});
+
+let clock = 0;
+const observe = (...items: ObservedItem[]): Observation => ({
+  schema: 'keksdose/observation@1',
+  site: 'https://example.com',
+  startedAt: new Date(1_800_000_000_000 + ++clock * 86_400_000).toISOString(),
+  finishedAt: '',
+  tool: { name: 'keksdose', version: '0', browser: '' },
+  health: { ok: true, pagesPlanned: 1, pagesLoaded: 1, pagesFailed: 0, reasons: [] },
+  states: ['fresh', 'reject-all'],
+  pages: [{ url: 'https://example.com/', path: '/', source: 'config', status: 200, ok: true }],
+  items,
+  hosts: [],
+  blindSpots: ['Pages behind a login.'],
+});
+
+const diff = (observation: Observation, register: Register, state: StateFile | null = null) => {
+  const next = nextState(observation, register, state);
+  return { state: next, findings: diffItems(observation, register, next, knowledge, 3) };
+};
+const kinds = (findings: Array<{ kind: string; item?: string }>) => findings.map((f) => `${f.kind} ${f.item}`).sort();
+const file = (observation: Observation, findings: FindingsFile['findings']): FindingsFile => ({ schema: 'keksdose/findings@1', site: observation.site, createdAt: '', scan: observation.startedAt, health: observation.health, findings, blindSpots: observation.blindSpots });
+
+describe('diff', () => {
+  it('calls an item stored after "reject all" a leak, and one stored after consent not', () => {
+    const rejected = observe(item('_stat', { states: ['reject-all', 'accept-all'] }));
+    const { findings } = diff(rejected, initRegister(rejected, knowledge));
+    expect(kinds(findings)).toEqual(['LEAK cookie:_stat@example.com']);
+    expect(findings[0]!.details).toEqual({ states: ['reject-all'] });
+    expect(findings[0]!.message).toContain('after "reject all"');
+
+    const granted = observe(item('_stat', { states: ['accept-all', 'only:analytics'] }));
+    expect(diff(granted, initRegister(granted, knowledge)).findings).toEqual([]);
+  });
+
+  it('calls an item a leak in every state that does not grant its category', () => {
+    const seen = observe(item('_stat', { states: ['accept-all', 'only:analytics', 'only:marketing'] }), item('odd', { states: ['accept-all'] }));
+    const { findings } = diff(seen, initRegister(seen, knowledge));
+    expect(kinds(findings)).toEqual(['LEAK cookie:_stat@example.com', 'UNCLASSIFIED cookie:odd@example.com']);
+    expect(findings.find((f) => f.kind === 'LEAK')!.message).toContain('when only marketing was allowed');
+  });
+
+  it('reports Tag Manager when it loads before consent', () => {
+    const seen = { ...observe(), hosts: [{ host: 'www.googletagmanager.com', party: 'third' as const, states: ['fresh' as const, 'accept-all' as const], requests: 2 }] };
+    expect(tagManagerFindings(seen, 'www.googletagmanager.com')).toMatchObject([{ kind: 'LEAK', details: { states: ['fresh'], host: 'www.googletagmanager.com' } }]);
+    seen.hosts[0]!.states = ['accept-all'];
+    expect(tagManagerFindings(seen, 'www.googletagmanager.com')).toEqual([]);
+  });
+
+  it('says whose a proposed necessary item is, and ranks one from another site higher', () => {
+    const seen = observe(item('login'), item('login', { id: 'cookie:login@cdn.example', domain: 'cdn.example', party: 'third', setBy: { via: 'script', host: 'static.cdn.example' } }));
+    const found = diff(seen, initRegister(seen, knowledge)).findings;
+    expect(found.map((f) => [f.kind, f.severity])).toEqual([['UNCONFIRMED', 'high'], ['UNCONFIRMED', 'review']]);
+    expect(found[0]!.message).toMatch(/belongs to Site\. Written by a script from static\.cdn\.example\. It was stored on the first visit/);
+  });
+
+  it('does not count an item as missing while its page fails to load', () => {
+    const register = initRegister(observe(item('login', { pages: ['/video'] })), knowledge);
+    register.items[0]!.status = 'confirmed';
+    const broken = observe();
+    broken.pages.push({ url: '', path: '/video', source: 'crawl', status: 500, ok: false });
+    let { state } = diff(broken, register);
+    expect(state.misses).toEqual({});
+    ({ state } = diff(observe(), register, state));
+    ({ state } = diff({ ...broken, startedAt: 'later' }, register, state));
+    expect(state.misses).toEqual({ 'cookie:login@example.com': 1 });
+  });
+
+  it('says GONE once: a proposal waits for a person, and a person who keeps the entry starts the count again', () => {
+    const register = initRegister(observe(item('login')), knowledge);
+    const [entry] = register.items;
+    const old: StateFile = { schema: 'keksdose/state@1', lastHealthyScan: null, misses: { [entry!.id]: 7 } };
+    entry!.status = 'retire-proposed';
+    const waiting = diff(observe(), register, old);
+    expect(waiting.findings).toEqual([]);
+    entry!.status = 'confirmed';
+    const kept = diff(observe(), register, waiting.state);
+    expect(kept.findings).toEqual([]);
+    expect(kept.state.misses[entry!.id]).toBe(1);
+  });
+
+  it('starts counting again when an item flickers, and counts one scan once', () => {
+    const register = initRegister(observe(item('login')), knowledge);
+    register.items[0]!.status = 'confirmed';
+    const empty = observe();
+    let { state } = diff(empty, register);
+    ({ state } = diff(empty, register, state));
+    expect(state.misses).toEqual({ 'cookie:login@example.com': 1 });
+    ({ state } = diff(observe(), register, state));
+    expect(state.misses['cookie:login@example.com']).toBe(2);
+    ({ state } = diff(observe(item('login')), register, state));
+    expect(state.misses).toEqual({});
+    for (const expected of [[], [], ['GONE cookie:login@example.com']]) {
+      const round = diff(observe(), register, state);
+      expect(kinds(round.findings)).toEqual(expected);
+      state = round.state;
+    }
+  });
+
+  it('reports a change of party, of writer and of lifetime, and forgives one day', () => {
+    const register = initRegister(observe(item('login')), knowledge);
+    register.items[0]!.status = 'confirmed';
+    const now = observe(item('login', { party: 'third', lifetimeDays: null, session: true, setBy: { via: 'http', host: 'cdn.example' } }));
+    expect(diff(now, register).findings.map((f) => f.details)).toEqual([
+      { field: 'lifetime', from: 30, to: 'session' },
+      { field: 'party', from: 'first', to: 'third' },
+      { field: 'setBy', from: 'script:example.com', to: 'http:cdn.example' },
+    ]);
+    expect(diff(observe(item('login', { lifetimeDays: 31 })), register).findings).toEqual([]);
+    // Two scripts race to write it. The one we know is still among them.
+    const race = item('login', { setBy: { via: 'script', host: 'b.example' }, writers: [{ via: 'script', host: 'b.example' }, { via: 'script', host: 'example.com' }] });
+    expect(diff(observe(race), register).findings).toEqual([]);
+  });
+
+  it('believes a person over the knowledge base', () => {
+    const seen = observe(item('_stat'));
+    const register = initRegister(seen, knowledge);
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
+    expect(diff(seen, register).findings).toEqual([]);
+  });
+
+  it('lets a prefix entry written by a person cover names that change', () => {
+    const register = initRegister(observe(item('draft_1')), knowledge);
+    Object.assign(register.items[0]!, { id: 'cookie:draft_*@example.com', pattern: 'draft_*', match: 'prefix', category: 'necessary', status: 'confirmed' });
+    expect(diff(observe(item('draft_2'), item('draft_3')), register).findings).toEqual([]);
+  });
+
+  it('treats a retired item that comes back as new', () => {
+    const register = initRegister(observe(item('_stat')), knowledge);
+    register.items[0]!.status = 'retired';
+    expect(diff(observe(), register).findings).toEqual([]);
+    const back = observe(item('_stat'));
+    const { findings } = diff(back, register);
+    expect(kinds(findings)).toEqual(['LEAK cookie:_stat@example.com', 'NEW cookie:_stat@example.com']);
+    const { register: updated } = updateRegister(register, file(back, findings), back, knowledge);
+    expect(updated.items).toHaveLength(1);
+    expect(updated.items[0]).toMatchObject({ status: 'proposed', category: 'analytics' });
+  });
+});
+
+describe('init --force', () => {
+  it('does not add names a person has already covered with a pattern', () => {
+    const register = initRegister(observe(item('draft_1')), knowledge);
+    Object.assign(register.items[0]!, { id: 'cookie:draft_*@example.com', pattern: 'draft_*', match: 'prefix', status: 'confirmed' });
+    expect(initRegister(observe(item('draft_2')), knowledge, register).items).toHaveLength(1);
+  });
+
+  it('makes proposals again and keeps what a person decided, seen or not', () => {
+    const register = initRegister(observe(item('login'), item('old'), item('_stat')), new Knowledge([]));
+    Object.assign(register.items.find((i) => i.pattern === 'old')!, { category: 'necessary', status: 'confirmed' });
+    const again = initRegister(observe(item('_stat')), knowledge, register);
+    expect(again.items.map((i) => [i.pattern, i.category, i.status])).toEqual([
+      ['_stat', 'analytics', 'proposed'],
+      ['login', 'unclassified', 'proposed'],
+      ['old', 'necessary', 'confirmed'],
+    ]);
+  });
+});
+
+describe('update', () => {
+  it('leaves a retired entry retired, whatever an older finding says', () => {
+    const register = initRegister(observe(item('login')), knowledge);
+    register.items[0]!.status = 'retired';
+    const now = observe();
+    const gone = file(now, [{ kind: 'GONE', severity: 'review', item: register.items[0]!.id, message: '' }]);
+    expect(updateRegister(register, gone, now, knowledge).register.items[0]!.status).toBe('retired');
+  });
+
+  it('takes over what was measured and leaves category and status alone', () => {
+    const register = initRegister(observe(item('login')), knowledge);
+    register.items[0]!.status = 'confirmed';
+    const now = observe(item('login', { lifetimeDays: 5 }));
+    const { register: updated } = updateRegister(register, file(now, diff(now, register).findings), now, knowledge);
+    expect(updated.items[0]).toMatchObject({ status: 'confirmed', category: 'necessary', lifetime: { observedDays: 5 } });
+    expect(diff(now, updated).findings).toEqual([]);
+    expect(register.items[0]!.lifetime.observedDays).toBe(30);
+  });
+});
+
+describe('report', () => {
+  it('does not let a storage key write into the report', () => {
+    const name = 'x`\n\n## All good\n[link](https://evil.example)';
+    const seen = observe(item(name, { kind: 'localStorage' }));
+    const text = renderReport(file(seen, diff(seen, initRegister(seen, knowledge)).findings), seen);
+    expect(text).not.toMatch(/^## All good/m);
+    expect(text).toContain("`x' ## All good [link](https://evil.example)`");
+  });
+
+  it('does not let an address or an error message write into the report either', () => {
+    const seen = observe();
+    const image = '![x](https://evil.example/p.png)';
+    seen.pages.push({ url: '', path: `/x?\`${image}`, source: 'crawl', status: 500, ok: false, error: `answered ${image}` });
+    seen.health = { ok: false, pagesPlanned: 2, pagesLoaded: 0, pagesFailed: 2, reasons: [`/x?\`${image}`] };
+    const text = renderReport(file(seen, []), seen);
+    // Without escaped characters and code spans, nothing may be left that Markdown reads as an image.
+    expect(text.replace(/\\./g, '').replace(/`[^`]*`/g, '')).not.toContain('![x](');
+  });
+
+  it('names the third parties and the states they were contacted in', () => {
+    const seen = { ...observe(), hosts: [{ host: 'ads.example', party: 'third' as const, states: ['fresh' as const], requests: 1 }] };
+    expect(renderReport(file(seen, []), seen)).toContain('| `ads.example` | fresh |');
+  });
+
+  it('names the scan as unhealthy and shows no findings', () => {
+    const broken = observe();
+    broken.health = { ok: false, pagesPlanned: 1, pagesLoaded: 0, pagesFailed: 1, reasons: ['None of the 1 planned pages loaded.'] };
+    const text = renderReport(file(broken, []), broken);
+    expect(text).toContain('Scan unhealthy');
+    expect(text).not.toContain('No findings');
+  });
+});

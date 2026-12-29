@@ -1,0 +1,515 @@
+{
+  "schema": "keksdose/register@1",
+  "site": "http://leaky.localhost:4840",
+  "updatedAt": "2026-12-28T16:46:52.389Z",
+  "items": [
+    {
+      "id": "cookie:_ga_*@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "_ga_*",
+      "match": "prefix",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": "google-analytics",
+      "vendorName": "Google Analytics",
+      "category": "analytics",
+      "consent": [
+        "analytics_storage"
+      ],
+      "purpose": {
+        "de": "Fasst die Seitenaufrufe eines Besuchs zusammen und zählt die Besuche.",
+        "en": "Holds the page views of one visit together and counts visits."
+      },
+      "lifetime": {
+        "declared": "2 years",
+        "observedDays": 400,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "tracker.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "knowledge-base",
+        "confidence": 0.8,
+        "evidence": [
+          "keksdose: names that start with \"_ga_\" belong to Google Analytics.",
+          "Written by a script from tracker.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:_ga@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "_ga",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": "google-analytics",
+      "vendorName": "Google Analytics",
+      "category": "analytics",
+      "consent": [
+        "analytics_storage"
+      ],
+      "purpose": {
+        "de": "Unterscheidet Besucherinnen und Besucher anhand einer zufälligen Nummer und erkennt einen Browser wieder.",
+        "en": "Tells visitors apart by a random number and recognises a browser on later visits."
+      },
+      "lifetime": {
+        "declared": "2 years",
+        "observedDays": 400,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "tracker.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "knowledge-base",
+        "confidence": 0.9,
+        "evidence": [
+          "keksdose: \"_ga\" belong to Google Analytics.",
+          "Written by a script from tracker.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:_gcl_au@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "_gcl_au",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": "google",
+      "vendorName": "Google",
+      "category": "marketing",
+      "consent": [
+        "ad_storage",
+        "ad_user_data",
+        "ad_personalization"
+      ],
+      "purpose": {
+        "en": "Used by Google AdSense for experimenting with advertisement efficiency across websites using their services."
+      },
+      "lifetime": {
+        "declared": "3 months",
+        "observedDays": 90,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "tracker.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "knowledge-base",
+        "confidence": 0.9,
+        "evidence": [
+          "open-cookie-database: \"_gcl_au\" belong to Google.",
+          "Written by a script from tracker.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:fx_3p@tracker.localhost",
+      "kind": "cookie",
+      "pattern": "fx_3p",
+      "match": "exact",
+      "domain": "tracker.localhost",
+      "party": "third",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": 90,
+        "session": false
+      },
+      "setBy": {
+        "via": "http",
+        "host": "tracker.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Set by a response header from tracker.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:fx_cart@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "fx_cart",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": 7,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "leaky.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Written by a script from leaky.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:fx_embed@media.localhost",
+      "kind": "cookie",
+      "pattern": "fx_embed",
+      "match": "exact",
+      "domain": "media.localhost",
+      "party": "third",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": 30,
+        "session": false
+      },
+      "setBy": {
+        "via": "http",
+        "host": "media.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/video"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Set by a response header from media.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:fx_lang@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "fx_lang",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": 30,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "leaky.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Written by a script from leaky.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:fx_mystery@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "fx_mystery",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": 1,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "leaky.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/deep/only-in-sitemap"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Written by a script from leaky.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "cookie:fx_session@leaky.localhost",
+      "kind": "cookie",
+      "pattern": "fx_session",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": null,
+        "session": true
+      },
+      "setBy": {
+        "via": "http",
+        "host": "leaky.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Set by a response header from leaky.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "indexedDB:fx_db@leaky.localhost",
+      "kind": "indexedDB",
+      "pattern": "fx_db",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": null,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "tracker.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Written by a script from tracker.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "localStorage:fx_theme@leaky.localhost",
+      "kind": "localStorage",
+      "pattern": "fx_theme",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": null,
+        "session": false
+      },
+      "setBy": {
+        "via": "script",
+        "host": "leaky.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Written by a script from leaky.localhost."
+        ]
+      },
+      "status": "proposed"
+    },
+    {
+      "id": "sessionStorage:fx_tab@leaky.localhost",
+      "kind": "sessionStorage",
+      "pattern": "fx_tab",
+      "match": "exact",
+      "domain": "leaky.localhost",
+      "party": "first",
+      "vendor": null,
+      "vendorName": null,
+      "category": "unclassified",
+      "consent": [],
+      "purpose": {},
+      "lifetime": {
+        "declared": null,
+        "observedDays": null,
+        "session": true
+      },
+      "setBy": {
+        "via": "script",
+        "host": "leaky.localhost"
+      },
+      "seen": {
+        "first": "2026-12-28T16:46:52.389Z",
+        "last": "2026-12-28T16:46:52.389Z",
+        "states": [
+          "fresh"
+        ],
+        "pages": [
+          "/"
+        ]
+      },
+      "classification": {
+        "source": "none",
+        "confidence": 0,
+        "evidence": [
+          "No knowledge file has an entry for this name.",
+          "Written by a script from leaky.localhost."
+        ]
+      },
+      "status": "proposed"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "keksdose/knowledge@1",
+  "source": { "name": "keksdose", "license": "MIT", "url": "https://support.google.com/analytics/answer/11397207" },
+  "entries": [
+    {
+      "name": "keksdose_consent",
+      "match": "exact",
+      "kind": "cookie",
+      "vendor": "keksdose",
+      "vendorName": "Keksdose",
+      "category": "necessary",
+      "purpose": {
+        "de": "Merkt sich Ihre Auswahl zu Cookies.",
+        "en": "Remembers your cookie choice."
+      },
+      "retention": "180 days"
+    },
+    {
+      "name": "_ga",
+      "match": "exact",
+      "kind": "cookie",
+      "vendor": "google-analytics",
+      "vendorName": "Google Analytics",
+      "category": "analytics",
+      "purpose": {
+        "de": "Unterscheidet Besucherinnen und Besucher anhand einer zufälligen Nummer und erkennt einen Browser wieder.",
+        "en": "Tells visitors apart by a random number and recognises a browser on later visits."
+      },
+      "retention": "2 years"
+    },
+    {
+      "name": "_ga_",
+      "match": "prefix",
+      "kind": "cookie",
+      "vendor": "google-analytics",
+      "vendorName": "Google Analytics",
+      "category": "analytics",
+      "purpose": {
+        "de": "Fasst die Seitenaufrufe eines Besuchs zusammen und zählt die Besuche.",
+        "en": "Holds the page views of one visit together and counts visits."
+      },
+      "retention": "2 years"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "keksdose/knowledge@1",
+  "source": { "name": "fixture", "license": "MIT" },
+  "entries": [
+    { "name": "fx_session", "match": "exact", "kind": "cookie", "vendor": "fixture-shop", "vendorName": "Fixture Shop", "category": "necessary", "purpose": { "en": "Keeps the visitor's session.", "de": "Hält die Sitzung der Besucherin oder des Besuchers." }, "retention": "session" },
+    { "name": "fx_cart", "match": "exact", "kind": "cookie", "vendor": "fixture-shop", "vendorName": "Fixture Shop", "category": "necessary", "purpose": { "en": "Remembers the shopping cart.", "de": "Merkt sich den Warenkorb." }, "retention": "7 days" },
+    { "name": "fx_tab", "match": "exact", "kind": "sessionStorage", "vendor": "fixture-shop", "vendorName": "Fixture Shop", "category": "necessary", "purpose": { "en": "Tells browser tabs apart.", "de": "Unterscheidet Browser-Tabs." }, "retention": "session" },
+    { "name": "fx_lang", "match": "exact", "kind": "cookie", "vendor": "fixture-shop", "vendorName": "Fixture Shop", "category": "functional", "purpose": { "en": "Remembers the language.", "de": "Merkt sich die Sprache." }, "retention": "30 days" },
+    { "name": "fx_theme", "match": "exact", "kind": "localStorage", "vendor": "fixture-shop", "vendorName": "Fixture Shop", "category": "functional", "purpose": { "en": "Remembers the light or dark theme.", "de": "Merkt sich das helle oder dunkle Design." }, "retention": "until deleted" },
+    { "name": "fx_embed", "match": "exact", "kind": "cookie", "vendor": "fixture-media", "vendorName": "Fixture Media", "category": "functional", "purpose": { "en": "Set by the embedded video player.", "de": "Wird vom eingebetteten Videoplayer gesetzt." }, "retention": "30 days" },
+    { "name": "fx_db", "match": "exact", "kind": "indexedDB", "vendor": "fixture-analytics", "vendorName": "Fixture Analytics", "category": "analytics", "purpose": { "en": "Buffers analytics events.", "de": "Puffert Statistik-Ereignisse." }, "retention": "until deleted" },
+    { "name": "fx_3p", "match": "exact", "kind": "cookie", "vendor": "fixture-ads", "vendorName": "Fixture Ads", "category": "marketing", "purpose": { "en": "Recognises the browser across sites for advertising.", "de": "Erkennt den Browser über Websites hinweg für Werbung." }, "retention": "90 days" }
+  ]
+}

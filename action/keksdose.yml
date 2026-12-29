@@ -1,0 +1,103 @@
+# The daily cookie check. Copy this file to .github/workflows/keksdose.yml in the site's repository.
+#
+# What it does: scans the live site. Nothing new: it ends green and says nothing. Findings: it
+# opens one pull request with the report as its text, and keeps that one up to date. A scan that
+# could not see the site: the job fails, and GitHub sends its usual mail.
+#
+# It never merges, never publishes anything in Tag Manager, and calls no paid service.
+#
+# Before the first run:
+#   1. keksdose is a dev dependency of the site, and .keksdose/register.json is committed.
+#   2. Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+name: keksdose
+
+on:
+  schedule:
+    - cron: '17 4 * * *' # daily, 04:17 UTC. An odd minute, because full hours are crowded
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: keksdose
+
+jobs:
+  cookies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BRANCH: keksdose/findings
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      # How many scans in a row an item was missing. Not worth a commit every day.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .keksdose/state.json
+          key: keksdose-state-${{ github.run_id }}
+          restore-keys: keksdose-state-
+
+      - name: Scan and compare
+        id: run
+        run: |
+          code=0
+          npx keksdose run || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f .keksdose/report.md ]; then cat .keksdose/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          # 0: nothing to report. 1: findings. Anything else: nothing may be concluded, so fail loudly.
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+
+      - uses: actions/cache/save@v4
+        with:
+          path: .keksdose/state.json
+          key: keksdose-state-${{ github.run_id }}
+
+      - name: Propose the changes
+        if: steps.run.outputs.code == '1'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          base=$(git rev-parse --abbrev-ref HEAD)
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+
+          # An open pull request may hold a person's decisions already. Continue on top of it, never over it.
+          if [ -n "$open" ]; then
+            git fetch origin "$BRANCH"
+            git switch -C "$BRANCH" "origin/$BRANCH"
+            git merge --no-edit "origin/$base"
+          else
+            git switch -C "$BRANCH"
+          fi
+
+          # Compare again, with the register of this branch: it may hold decisions that main does not have yet.
+          npx keksdose diff || [ "$?" -eq 1 ]
+          npx keksdose update
+          npx keksdose notice --write
+          if [ -f .keksdose/consent-config.json ]; then npx keksdose consent-config; fi
+          git add .keksdose
+          if ! git diff --cached --quiet; then
+            git commit -m 'Cookie register: proposals from the daily scan'
+          elif [ -z "$open" ]; then
+            # A leak or a missing consent setting changes no file. It still needs a pull request to be seen.
+            git commit --allow-empty -m 'Cookie findings that need a change outside the register'
+          fi
+
+          if [ -n "$open" ]; then
+            git push origin "$BRANCH"
+            gh pr edit "$open" --body-file .keksdose/report.md
+          else
+            # No open pull request, so whatever is left of this branch has been merged or closed.
+            git push --force origin "$BRANCH"
+            gh pr create --base "$base" --head "$BRANCH" --title 'Cookies: the daily scan found something' --body-file .keksdose/report.md
+          fi

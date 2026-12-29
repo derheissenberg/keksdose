@@ -1,0 +1,53 @@
+{
+  "name": "keksdose",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A cookie register that maintains itself: scan, register, diff, Google Tag Manager consent audit, privacy-notice table and a small consent banner.",
+  "license": "MIT",
+  "author": "Stefan Heissenberg",
+  "homepage": "https://github.com/derheissenberg/keksdose#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/derheissenberg/keksdose.git"
+  },
+  "bugs": {
+    "url": "https://github.com/derheissenberg/keksdose/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "keksdose": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "knowledge",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-consent.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "fixture": "node fixtures/site/server.mjs",
+    "accept": "npm run build && vitest run -c vitest.accept.config.ts",
+    "launch:test": "npm run build && vitest run -c vitest.launch.config.ts test/launch/launch.launch.test.ts",
+    "launch:daily": "vitest run -c vitest.launch.config.ts test/launch/daily.launch.test.ts",
+    "check": "npm run typecheck && npm test && npm run accept && node scripts/browsers.mjs",
+    "knowledge": "node scripts/build-knowledge.mjs",
+    "preview": "npm run build && node scripts/preview.mjs",
+    "prepack": "npm run build",
+    "accept:browsers": "npm run build && node scripts/browsers.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.66.1",
+    "tldts": "^7.6.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

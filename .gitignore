@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.tmp/
+local/
+*.log
+.DS_Store
+.env
+.env.*
+
+# The local preview of the website copy (go-live); holds paths of this machine
+.claude/launch.json

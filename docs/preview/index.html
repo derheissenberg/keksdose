@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keksdose: banner preview</title>
+<!--
+  Open this file in a browser after "npm run build". It loads nothing from the network and
+  has no tag manager. Opened as a file, most browsers do not keep the choice.
+
+    index.html                     what a site with analytics only shows: the dialog
+    index.html?all                 every category, several vendors
+    index.html?lang=en             English
+    index.html?dark                a page that declares a dark color scheme
+    index.html?dressed             colours, shape and the page's own font, set through the custom properties
+    index.html?bar                 the bar: what the privacy notice and the imprint show, or a site with "layout": "bar"
+    index.html?credit              with the label "Powered by Keksdose" below the buttons, as a link
+-->
+<script>
+  var q = new URLSearchParams(location.search);
+  document.documentElement.lang = q.get('lang') || 'de';
+  if (q.has('dark')) document.documentElement.className = 'dark';
+  if (q.has('dressed')) document.documentElement.className = 'dressed';
+  var items = [
+    { kind: 'cookie', pattern: 'keksdose_consent', match: 'exact', category: 'necessary', vendor: 'Keksdose', purpose: { de: 'Merkt sich Ihre Auswahl zu Cookies.', en: 'Remembers your cookie choice.' }, lifetime: { de: '180 Tage', en: '180 days' } },
+    { kind: 'cookie', pattern: '_ga', match: 'exact', category: 'analytics', vendor: 'Google Analytics', purpose: { de: 'Unterscheidet Besucherinnen und Besucher anhand einer zufälligen Nummer und erkennt einen Browser wieder.', en: 'Tells visitors apart by a random number and recognises a browser on later visits.' }, lifetime: { de: '2 Jahre (im Browser gemessen: 400 Tage)', en: '2 years (measured in the browser: 400 days)' } },
+    { kind: 'cookie', pattern: '_ga_*', match: 'prefix', category: 'analytics', vendor: 'Google Analytics', purpose: { de: 'Fasst die Seitenaufrufe eines Besuchs zusammen und zählt die Besuche.', en: 'Holds the page views of one visit together and counts visits.' }, lifetime: { de: '2 Jahre (im Browser gemessen: 400 Tage)', en: '2 years (measured in the browser: 400 days)' } }
+  ];
+  if (q.has('all')) items.push(
+    { kind: 'localStorage', pattern: 'theme', match: 'exact', category: 'functional', vendor: 'Beispiel', lifetime: { de: 'Bis Sie die Daten löschen', en: 'Until you delete it' } },
+    { kind: 'cookie', pattern: 'player', match: 'exact', category: 'functional', vendor: 'Beispiel Video', domain: 'video.example', lifetime: { de: '30 Tage', en: '30 days' } },
+    { kind: 'cookie', pattern: '_gcl_au', match: 'exact', category: 'marketing', vendor: 'Google', lifetime: { de: '3 Monate', en: '3 months' } }
+  );
+  window.keksdoseConfig = {
+    schema: 'keksdose/consent-config@1', version: 'preview', mode: 'after-consent',
+    // Two pages that do not exist here. On the real ones the banner would be the bar.
+    languages: ['de', 'en'],
+    privacyUrl: { de: 'datenschutz.html', en: 'privacy.html' }, imprintUrl: { de: 'impressum.html', en: 'imprint.html' },
+    texts: {
+      de: { note: 'Google Analytics: Google kann Daten auch außerhalb des Europäischen Wirtschaftsraums verarbeiten, zum Beispiel in den USA.' },
+      en: { note: 'Google Analytics: Google may also process data outside the European Economic Area, for example in the USA.' }
+    },
+    layout: q.has('bar') ? 'bar' : 'dialog',
+    categories: q.has('all') ? ['necessary', 'functional', 'analytics', 'marketing'] : ['necessary', 'analytics'], items: items
+  };
+  // The label is off unless a site asks for it ("consent.credit"). The address here leads nowhere on purpose.
+  if (q.has('credit')) window.keksdoseConfig.credit = { url: 'https://example.com/keksdose' };
+</script>
+<script src="../../dist/consent/keksdose-consent.js"></script>
+<style>
+  html { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; --ink: #1d1d1f; --paper: #fff; --tint: #f2f2f4; --accent: #2f5d8a; }
+  html.dark { color-scheme: dark; --ink: #f5f5f7; --paper: #101012; --tint: #1c1c1f; --accent: #8fb8de; }
+  html.dressed {
+    font-family: Georgia, serif; --ink: #3b2417; --paper: #fbf3e7; --tint: #f1e2cd; --accent: #7a3e1d;
+    --keksdose-background: #fdf6ec; --keksdose-color: #3b2417; --keksdose-button-background: #7a3e1d; --keksdose-button-color: #fff;
+    --keksdose-border: #e3cdb3; --keksdose-radius: .9em; --keksdose-font: Georgia, serif; --keksdose-focus: #1f6feb; --keksdose-scrim: rgb(59 36 23 / .35);
+  }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.6; }
+  header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1.25rem 1.5rem; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  header b { font-size: 1.1rem; }
+  nav { display: flex; gap: 1.5rem; }
+  a { color: inherit; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.1; margin: 3rem 0 1rem; max-width: 14em; letter-spacing: -.02em; }
+  .lead { font-size: 1.2rem; max-width: 34em; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin: 3rem 0; }
+  .cards div { background: var(--tint); border-radius: 1rem; padding: 1.25rem; min-height: 9rem; }
+  .cards i { display: block; width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: var(--accent); margin-bottom: 1rem; }
+  footer { display: flex; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--tint); font-size: .9rem; }
+  footer button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><b>Beispielseite</b><nav><a href="?">Statistik</a><a href="?all">Alle Kategorien</a><a href="?all&amp;dark">Dunkel</a><a href="?all&amp;dressed">Eigene Farben</a><a href="?bar">Leiste</a><a href="?all&amp;lang=en">English</a></nav></header>
+<main>
+  <h1>Eine Seite, die erst fragt und dann misst</h1>
+  <p class="lead">Der Dialog in der Mitte gehört zu Keksdose. Bis zu einer Antwort bleibt die Seite dahinter gesperrt. Auf Datenschutzhinweis und Impressum steht er als Leiste am unteren Rand, damit beide lesbar bleiben.</p>
+  <div class="cards">
+    <div><i></i><b>Erst fragen</b><br>Vor einer Antwort wird nichts gespeichert, was eine Einwilligung braucht.</div>
+    <div><i></i><b>Gleich leicht</b><br>Ablehnen und Annehmen sind zwei gleiche Schaltflächen, je ein Klick.</div>
+    <div><i></i><b>Jederzeit ändern</b><br>Der Link im Fuß der Seite öffnet die Einstellungen wieder.</div>
+  </div>
+</main>
+<footer><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <button type="button" data-keksdose-open>Cookie-Einstellungen</button></footer>
+</body>
+</html>

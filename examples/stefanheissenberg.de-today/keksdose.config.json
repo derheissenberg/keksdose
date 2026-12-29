@@ -1,0 +1,63 @@
+{
+  "site": "https://www.stefanheissenberg.de",
+  "dir": ".keksdose",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "crawl": {
+    "maxPages": 200,
+    "delayMs": 1000
+  },
+  "journeys": [
+    {
+      "name": "chat-focus",
+      "url": "/",
+      "steps": [
+        {
+          "click": "#ask"
+        },
+        {
+          "waitMs": 1500
+        }
+      ]
+    },
+    {
+      "name": "home-scroll",
+      "url": "/",
+      "steps": [
+        {
+          "scroll": "bottom"
+        },
+        {
+          "waitMs": 1500
+        }
+      ]
+    }
+  ],
+  "consent": {
+    "adapter": "keksdose",
+    "imprintUrl": {
+      "de": "/impressum",
+      "en": "/impress"
+    },
+    "texts": {
+      "de": {
+        "note": "Google Analytics: Google kann Daten auch außerhalb des Europäischen Wirtschaftsraums verarbeiten, zum Beispiel in den USA."
+      },
+      "en": {
+        "note": "Google Analytics: Google may also process data outside the European Economic Area, for example in the USA."
+      }
+    },
+    "credit": true
+  },
+  "gtm": {
+    "containerId": "GTM-P5RNDLZ"
+  },
+  "notice": {
+    "url": {
+      "de": "/datenschutz",
+      "en": "/privacy"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-21 12:00:00",
+  "containerVersion": {
+    "path": "accounts/1/containers/2/versions/0",
+    "accountId": "1",
+    "containerId": "2",
+    "containerVersionId": "0",
+    "container": {
+      "path": "accounts/1/containers/2",
+      "accountId": "1",
+      "containerId": "2",
+      "name": "fixture leaky",
+      "publicId": "GTM-FXLEAKY",
+      "usageContext": [
+        "WEB"
+      ]
+    },
+    "tag": [
+      {
+        "accountId": "1",
+        "containerId": "2",
+        "tagId": "3",
+        "name": "GA4 - Google tag",
+        "type": "googtag",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "tagId",
+            "value": "G-FX1234567"
+          }
+        ],
+        "firingTriggerId": [
+          "2147479553"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "consentSettings": {
+          "consentStatus": "NOT_SET"
+        }
+      },
+      {
+        "accountId": "1",
+        "containerId": "2",
+        "tagId": "4",
+        "name": "GA4 - event",
+        "type": "gaawe",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "cta_click"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-FX1234567"
+          }
+        ],
+        "firingTriggerId": [
+          "2147479553"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "consentSettings": {
+          "consentStatus": "NOT_SET"
+        }
+      },
+      {
+        "accountId": "1",
+        "containerId": "2",
+        "tagId": "5",
+        "name": "Conversion Linker",
+        "type": "gclidw",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "enableCrossDomain",
+            "value": "false"
+          }
+        ],
+        "firingTriggerId": [
+          "2147479553"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "consentSettings": {
+          "consentStatus": "NOT_SET"
+        }
+      },
+      {
+        "accountId": "1",
+        "containerId": "2",
+        "tagId": "6",
+        "name": "Custom script",
+        "type": "html",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>window.fixtureCustomTag = true;</script>"
+          }
+        ],
+        "firingTriggerId": [
+          "2147479553"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "consentSettings": {
+          "consentStatus": "NOT_SET"
+        }
+      }
+    ],
+    "trigger": [],
+    "variable": [],
+    "fingerprint": "0"
+  }
+}

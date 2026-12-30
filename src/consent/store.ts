@@ -3,6 +3,8 @@ import type { ConsentCategory, ConsentConfig } from '../contract.js';
 
 export const COOKIE = 'keksdose_consent';
 const MAX_AGE = 180 * 86400;
+/** Holds that the note of a site that asks nothing was closed. Not the consent cookie: a closed note is no answer. */
+const INFO = 'keksdose_info';
 export const CATEGORIES: ConsentCategory[] = ['functional', 'analytics', 'marketing'];
 
 export interface Stored {
@@ -48,6 +50,16 @@ export function parentDomains(host: string): string[] {
   const labels = host.split('.');
   return labels.slice(0, -1).map((_, i) => labels.slice(i).join('.'));
 }
+
+/** Where storage is switched off the note comes back on the next page. */
+export const informed = (): boolean => {
+  try {
+    return localStorage.getItem(INFO) !== null;
+  } catch {
+    return false;
+  }
+};
+export const saveInformed = (): void => void attempt(() => localStorage.setItem(INFO, 'closed'));
 
 type Item = ConsentConfig['items'][number];
 

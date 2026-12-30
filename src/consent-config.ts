@@ -6,7 +6,7 @@ import { noticeRows } from './notice/table.js';
 import { vendorLabel } from './register/entries.js';
 
 const ASKED: Category[] = ['functional', 'analytics', 'marketing'];
-/** The script writes this cookie itself, so it belongs in the list before any scan has seen it. */
+/** The script writes one of these two itself, so it belongs in the list before any scan has seen it. */
 const OWN: ConsentConfig['items'][number] = {
   kind: 'cookie',
   pattern: 'keksdose_consent',
@@ -15,6 +15,16 @@ const OWN: ConsentConfig['items'][number] = {
   vendor: 'Keksdose',
   purpose: { de: 'Merkt sich Ihre Auswahl zu Cookies.', en: 'Remembers your cookie choice.' },
   lifetime: { de: '180 Tage', en: '180 days' },
+};
+/** In its place on a site that only informs. Nothing is answered there, so the cookie is never set. */
+const OWN_INFO: ConsentConfig['items'][number] = {
+  kind: 'localStorage',
+  pattern: 'keksdose_info',
+  match: 'exact',
+  category: 'necessary',
+  vendor: 'Keksdose',
+  purpose: { de: 'Merkt sich, dass Sie den Hinweis zu gespeicherten Daten geschlossen haben.', en: 'Remembers that you closed the note about stored data.' },
+  lifetime: { de: 'Bis Sie die Daten löschen', en: 'Until you delete the data' },
 };
 
 /**
@@ -43,7 +53,13 @@ export function makeConsentConfig(register: Register, settings: Pick<Settings, '
     ...(Object.keys(entry.purpose).length ? { purpose: entry.purpose } : {}),
     lifetime: lifetimes.get(entry.id)!,
   }));
-  if (!items.some((item) => item.kind === OWN.kind && item.pattern === OWN.pattern)) items.unshift(OWN);
+  const informs = !!settings.consent.inform && !items.some((item) => ASKED.includes(item.category));
+  const own = informs ? OWN_INFO : OWN;
+  const isOwn = (item: Pick<RegisterItem, 'kind' | 'pattern'>) => item.kind === own.kind && item.pattern === own.pattern;
+  // Not yet decided in the register, its entry is left out above. Its words are the site's all the same.
+  const words = { ...own, purpose: { ...own.purpose, ...active.find(isOwn)?.purpose } };
+  // On the card the site's own items come first.
+  if (!items.some(isOwn)) items[informs ? 'push' : 'unshift'](words);
 
   const { containerId, src } = settings.gtm;
   const config: ConsentConfig = {
@@ -55,6 +71,7 @@ export function makeConsentConfig(register: Register, settings: Pick<Settings, '
     ...(settings.consent.imprintUrl ? { imprintUrl: settings.consent.imprintUrl } : {}),
     ...(settings.consent.layout ? { layout: settings.consent.layout } : {}),
     ...(settings.consent.openPages?.length ? { openPages: settings.consent.openPages } : {}),
+    ...(informs ? { inform: true as const } : {}),
     ...(containerId ? { gtm: { id: containerId, ...(src ? { src } : {}), loadWhen: ['analytics', 'marketing'] } } : {}),
     categories: ['necessary', ...ASKED.filter((category) => items.some((item) => item.category === category))],
     items,

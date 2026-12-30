@@ -96,7 +96,7 @@ npx keksdose consent-config
 npx keksdose notice --write
 ```
 
-**A site that asks nobody.** If the scan finds nothing from another party and you confirm every entry as necessary, there is nothing to agree to. Leave `"consent": { "adapter": "none" }`, skip sections 3, 4 and 6, and do not load the consent script: a banner without a question is an interruption for nothing. Keep section 5, the table, and section 8, the daily check. `"notice": { "url": "/privacy", "credit": true }` puts "Powered by Keksdose 🍪" below the table; with `{ "url": "https://…" }` in place of `true` the name is a link. The table's rows are then in `notice.json` under `rows`, the line under `credit`.
+**A site that asks nobody.** (If it should still tell visitors what it stores, see `consent.inform` in [contracts.md](contracts.md).) If the scan finds nothing from another party and you confirm every entry as necessary, there is nothing to agree to. Leave `"consent": { "adapter": "none" }`, skip sections 3, 4 and 6, and do not load the consent script: a banner without a question is an interruption for nothing. Keep section 5, the table, and section 8, the daily check. `"notice": { "url": "/privacy", "credit": true }` puts "Powered by Keksdose 🍪" below the table; with `{ "url": "https://…" }` in place of `true` the name is a link. The table's rows are then in `notice.json` under `rows`, the line under `credit`.
 
 ## 3. The layout
 

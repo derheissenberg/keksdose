@@ -16,6 +16,18 @@
       "retention": "180 days"
     },
     {
+      "name": "keksdose_info",
+      "match": "exact",
+      "kind": "localStorage",
+      "vendor": "keksdose",
+      "vendorName": "Keksdose",
+      "category": "necessary",
+      "purpose": {
+        "de": "Merkt sich, dass Sie den Hinweis zu gespeicherten Daten geschlossen haben.",
+        "en": "Remembers that you closed the note about stored data."
+      }
+    },
+    {
       "name": "_ga",
       "match": "exact",
       "kind": "cookie",

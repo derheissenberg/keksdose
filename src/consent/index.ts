@@ -1,7 +1,7 @@
 // The browser part of Keksdose. What it promises to a page is in docs/contracts.md.
 import type { ConsentCategory, ConsentConfig, ConsentRecord, ConsentType, KeksdoseApi } from '../contract.js';
 import { CONSENT_TYPES } from '../contract.js';
-import { CATEGORIES, load, remove, save, type Stored } from './store.js';
+import { CATEGORIES, informed, load, remove, save, saveInformed, type Stored } from './store.js';
 import { Dialogs } from './ui.js';
 
 interface KeksdoseWindow {
@@ -106,11 +106,19 @@ function start(w: KeksdoseWindow): void {
     wait.observe(document.documentElement, { childList: true });
   };
 
+  /** The site asks nothing and says so. As soon as one category is asked, the banner has the word. */
+  const informs = !!config?.inform && !CATEGORIES.some((category) => config.categories.includes(category));
+  /** As `unsaved`: the note stays closed on this page, also when the browser keeps nothing. */
+  let closed = false;
   let dialogs: Dialogs | undefined;
   const ui = () =>
     (dialogs ??= new Dialogs(config!, {
       granted: () => current()?.granted ?? [],
       decided: () => !!current(),
+      informed() {
+        closed = true;
+        saveInformed();
+      },
       choose(granted) {
         const fresh = withdrawn(granted);
         const stored = { version: config!.version, granted, updatedAt: new Date().toISOString() };
@@ -134,7 +142,10 @@ function start(w: KeksdoseWindow): void {
   w.keksdose = {
     getConsent: record,
     open: () => {
-      if (config) whenReady(() => ui().openSettings());
+      if (config) whenReady(() => (informs ? ui().openInfo() : ui().openSettings()));
+    },
+    closeInfo: () => {
+      if (informs) dialogs?.closeInfo();
     },
   };
 
@@ -161,6 +172,11 @@ function start(w: KeksdoseWindow): void {
   })();
   /** Takes over what was decided in another tab, or in the page around this frame. */
   const sync = () => {
+    if (informs) {
+      if (closed || informed()) dialogs?.closeAll();
+      else if (!framed) ui().showInfo();
+      return;
+    }
     const stored = current();
     if (!stored) {
       if (!framed) whenReady(() => ui().showBanner());
@@ -172,7 +188,9 @@ function start(w: KeksdoseWindow): void {
       if (fresh) void reload();
     }
   };
-  sync();
+  // The note holds nothing up, so it waits until the page is there and stands behind it.
+  if (informs && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
+  else sync();
   document.addEventListener(SYNC, sync);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && sync());
   window.addEventListener('pageshow', (event) => event.persisted && sync());

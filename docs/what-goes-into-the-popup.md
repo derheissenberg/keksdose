@@ -48,11 +48,13 @@ Three things never get in:
 
 - **An entry without a category.** Nobody can agree to something that nobody can explain, so an unclassified item is not in the banner. `consent-config` names every such item when it runs, and the daily report lists it as `UNCLASSIFIED`.
 - **A retired entry.**
-- **A category without entries.** A site that only stores necessary items shows no banner at all, because there is nothing to ask.
+- **A category without entries.** A site that only stores necessary items is never asked anything, because there is nothing to ask.
 
 ## A site with nothing to ask
 
-When every entry of the register is necessary, there is no popup. Such a site keeps `"adapter": "none"` under `consent` in its config and does not load the consent script at all. It still gets the cookie table for its privacy page, the legal links and the daily check, and the scan then covers the first visit only, because there is no answer to give. My second site is of this kind.
+When every entry of the register is necessary, there is no popup. Such a site keeps `"adapter": "none"` under `consent` in its config and does not load the consent script at all. It still gets the cookie table for its privacy page, the legal links and the daily check, and the scan then covers the first visit only, because there is no answer to give.
+
+Some sites want to say what they store even though nobody has to answer. For them there is `"adapter": "keksdose"` with `"inform": true`: a card on the first visit with the purpose of every necessary entry and one button to close it. It has no "accept" and no "reject". Details: [contracts.md](contracts.md).
 
 ## Changing a text
 

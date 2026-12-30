@@ -118,6 +118,12 @@ export interface Config {
     imprintUrl?: LocalUrl;
     /** More pages the banner never locks, as paths. `/terms/*` covers everything below. */
     openPages?: string[];
+    /**
+     * For a site that asks nothing: a card says once what is stored and why, with one button that
+     * closes it. No question and no answer. Default false. Without effect as soon as an entry
+     * needs consent: then the banner asks.
+     */
+    inform?: boolean;
   };
   /** States to scan. Default: `fresh` without a dialog; with one: fresh, reject-all, accept-all and one `only:` state per category the dialog offers. */
   states?: ConsentState[];
@@ -486,6 +492,8 @@ export interface ConsentConfig {
    */
   layout?: 'dialog' | 'bar';
   openPages?: string[];
+  /** Nothing is asked, and a card says so once. Never there together with a category that is asked. */
+  inform?: true;
   gtm?: {
     id: string;
     /** Default `https://www.googletagmanager.com/gtm.js`. */
@@ -530,6 +538,8 @@ export interface ConsentRecord {
 
 export interface KeksdoseApi {
   getConsent(): ConsentRecord;
-  /** Opens the settings dialog. */
+  /** Opens the settings dialog. On a site that only informs: the card that says what is stored. */
   open(): void;
+  /** Closes that card for good, as its button does. It never touches a question: a script must not answer for a visitor. */
+  closeInfo(): void;
 }

@@ -255,6 +255,8 @@ function runConsentConfig(settings: Settings): number {
   out(`Consent config written: ${settings.data.path('consent-config.json')}. Version ${config.version}, categories: ${config.categories.join(', ')}.`);
   warnUnconfirmed(register);
   if (unclassified.length) note(`${unclassified.length} items have no category and are not in the banner, so nobody can agree to them: ${unclassified.map((entry) => entry.pattern).join(', ')}.`);
+  // The two hints below are about a question, and this site asks none.
+  if (config.inform) return EXIT.ok;
   if (config.layout !== 'bar') {
     const missing = [!config.privacyUrl && '"notice.url"', !config.imprintUrl && '"consent.imprintUrl"'].filter(Boolean);
     if (missing.length) {

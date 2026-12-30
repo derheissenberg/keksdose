@@ -46,6 +46,34 @@ describe('consent config', () => {
   });
 });
 
+describe('a site that asks nothing and says so', () => {
+  const settings = (consent: object) => settingsFrom({ site: 'https://example.com', consent } as never, '/');
+  const configOf = (items: RegisterItem[], consent: object) => makeConsentConfig({ schema: 'keksdose/register@1', site: '', updatedAt: '', items }, settings(consent)).config;
+
+  it('lists the item that remembers the closed note, and no cookie that is never set', () => {
+    const config = configOf([entry('basket', 'necessary', 'shop')], { adapter: 'keksdose', inform: true });
+    expect(config.inform).toBe(true);
+    expect(config.items.map((item) => `${item.kind}:${item.pattern}`)).toEqual(['cookie:basket', 'localStorage:keksdose_info']);
+  });
+
+  it('says its own item in the words of the register, also while nobody has decided about that entry', () => {
+    const own = entry('keksdose_info', 'unclassified', 'Keksdose', { kind: 'localStorage', purpose: { de: 'Merkt sich, dass du den Hinweis geschlossen hast.' }, status: 'proposed' });
+    const { items } = configOf([own], { adapter: 'keksdose', inform: true });
+    expect(items).toMatchObject([{ pattern: 'keksdose_info', category: 'necessary', purpose: { de: 'Merkt sich, dass du den Hinweis geschlossen hast.', en: 'Remembers that you closed the note about stored data.' } }]);
+  });
+
+  it('is the ordinary banner as soon as one entry needs an answer', () => {
+    const config = configOf([entry('a', 'analytics', 'one')], { adapter: 'keksdose', inform: true });
+    expect(config).not.toHaveProperty('inform');
+    expect(config.items.map((item) => item.pattern)).toEqual(['keksdose_consent', 'a']);
+  });
+
+  it('refuses the setting where no script of Keksdose runs, and a value that is no yes or no', () => {
+    expect(() => settings({ adapter: 'none', inform: true })).toThrow(UsageError);
+    expect(() => settings({ adapter: 'keksdose', inform: 'yes' })).toThrow(UsageError);
+  });
+});
+
 describe('where the banner locks the page', () => {
   const register: Register = { schema: 'keksdose/register@1', site: '', updatedAt: '', items: [entry('a', 'analytics', 'one')] };
   const withConsent = (consent: object, notice?: object) => makeConsentConfig(register, settingsFrom({ site: 'https://example.com', consent: { adapter: 'keksdose', ...consent }, ...(notice ? { notice } : {}) } as never, '/')).config;

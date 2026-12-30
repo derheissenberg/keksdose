@@ -2,6 +2,11 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## Unreleased
+
+- `consent.inform`: a site that asks nothing can say so. On the first visit a card tells what is stored and why, with one button that closes it. It has no "accept" and no "reject", because neither would change anything. It locks nothing, sets no cookie and is never taken for consent. As soon as an entry of the register needs an answer, the banner asks instead.
+- The banner follows a page that changes `<html lang>` without loading or moving to another address.
+
 ## 0.1.0
 
 The first public version. It is not on npm yet.

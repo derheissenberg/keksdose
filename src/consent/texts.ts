@@ -5,6 +5,7 @@ export type TextKey =
   | 'title' | 'intro' | 'vendors' | 'more' | 'note' | 'withdraw' | 'privacy' | 'imprint' | 'language'
   | 'reject' | 'accept' | 'settings' | 'save' | 'close'
   | 'dialogTitle' | 'details' | 'always' | 'credit' | 'newTab'
+  | 'infoTitle' | 'infoIntro' | 'infoClose'
   | Exclude<Category, 'unclassified'>
   | `${Exclude<Category, 'unclassified'>}Purpose`;
 
@@ -37,6 +38,9 @@ export const TEXTS: Record<Lang, Record<TextKey, string>> = {
     functionalPurpose: 'Einstellungen merken und eingebettete Inhalte anzeigen.',
     analyticsPurpose: 'Besuche zählen und sehen, welche Seiten gelesen werden.',
     marketingPurpose: 'Werbung zuschneiden und ihren Erfolg messen.',
+    infoTitle: 'Was diese Website speichert',
+    infoIntro: 'Diese Website speichert auf Ihrem Gerät nur, was sie zum Funktionieren braucht. Deshalb fragt sie Sie nichts.',
+    infoClose: 'Schließen',
   },
   en: {
     title: 'Cookies on this website',
@@ -66,6 +70,9 @@ export const TEXTS: Record<Lang, Record<TextKey, string>> = {
     functionalPurpose: 'Remember settings and show embedded content.',
     analyticsPurpose: 'Count visits and see which pages are read.',
     marketingPurpose: 'Tailor advertising and measure how well it works.',
+    infoTitle: 'What this website stores',
+    infoIntro: 'This website stores on your device only what it needs to work. That is why it asks you nothing.',
+    infoClose: 'Close',
   },
 };
 

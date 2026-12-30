@@ -9,6 +9,8 @@ export interface Actions {
   /** What is granted right now. */
   granted(): ConsentCategory[];
   decided(): boolean;
+  /** The visitor closed the note of a site that asks nothing. */
+  informed(): void;
 }
 
 type Child = Node | string | false | undefined;
@@ -61,6 +63,8 @@ export class Dialogs {
   /** The first layer: a dialog that locks the page, or a bar that does not. */
   private banner: HTMLElement | undefined;
   private dialog: HTMLDialogElement | undefined;
+  /** What had the focus when a visitor opened the note, to give it back. */
+  private opener: HTMLElement | null = null;
   /** Rules for the page around: no scrolling behind a dialog, room below a bar. */
   private page: CSSStyleSheet | undefined;
   /** Keeps the page from jumping sideways while its scrollbar is gone. Set while a dialog is open. */
@@ -83,7 +87,8 @@ export class Dialogs {
     const now = Date.now();
     this.returns = [...this.returns.filter((time) => now - time < 1000), now];
     if (this.returns.length > 3) return this.lost.disconnect();
-    if (!this.actions.decided()) this.showBanner(false);
+    if (!this.offered.length) this.showInfo(false);
+    else if (!this.actions.decided()) this.showBanner(false);
   });
 
   /**
@@ -99,6 +104,20 @@ export class Dialogs {
     const offered = this.config.languages;
     return offered?.length && !offered.includes(wanted) ? offered[0]! : wanted;
   }
+
+  /**
+   * The note lies over the page, and a link at the foot of a fixed sidebar cannot be scrolled free. While
+   * the keyboard is on something under it, the note is not seen. It stays where it is for the Tab key and
+   * for a screen reader, and it is back as soon as the focus goes on.
+   */
+  private readonly aside = () => {
+    const at = document.activeElement as HTMLElement | null;
+    if (!this.banner) return;
+    const card = this.banner.getBoundingClientRect();
+    const it = at?.getBoundingClientRect();
+    const under = !!at && !!it && at.tabIndex >= 0 && at.matches(':focus-visible') && it.right > card.left && it.left < card.right && it.bottom > card.top && it.top < card.bottom;
+    this.banner.toggleAttribute('data-aside', under);
+  };
 
   constructor(
     private readonly config: ConsentConfig,
@@ -117,8 +136,12 @@ export class Dialogs {
     const moved = () => {
       if (!this.banner || (this.locks() === isDialog(this.banner) && this.host.lang === this.lang)) return;
       this.removeBanner();
-      this.showBanner();
+      if (this.offered.length) this.showBanner();
+      else this.showInfo(false);
     };
+    if (!this.offered.length) for (const type of ['focusin', 'focusout', 'scroll']) addEventListener(type, this.aside, { capture: true, passive: true });
+    // A page can also change its language and stay where it is.
+    new MutationObserver(moved).observe(document.documentElement, { attributeFilter: ['lang'] });
     addEventListener('popstate', moved);
     const navigation = (window as unknown as { navigation?: EventTarget }).navigation;
     if (navigation) navigation.addEventListener('currententrychange', moved);
@@ -152,6 +175,8 @@ export class Dialogs {
    * pages the config sets free: a banner must not stand between a visitor and these texts.
    */
   private locks(): boolean {
+    // Nobody has to answer a note.
+    if (!this.offered.length) return false;
     const { layout, openPages = [] } = this.config;
     // In every language: who reads German may open the English page, and the other way round.
     const privacy = everyUrl(this.config.privacyUrl);
@@ -176,7 +201,8 @@ export class Dialogs {
 
   private attach(): void {
     // First in the page, so that the banner comes first for the keyboard and for screen readers.
-    if (!this.host.isConnected) document.body.prepend(this.host);
+    // A note asks nothing, so it comes after the page.
+    if (!this.host.isConnected) document.body[this.offered.length ? 'prepend' : 'append'](this.host);
     this.lost.observe(document.documentElement, { childList: true, subtree: true });
   }
 
@@ -336,6 +362,46 @@ export class Dialogs {
     }
   }
 
+  // -------------------------------------------------------------- the note of a site that asks nothing
+
+  /** What is stored and why, and one button. It never locks the page and never takes the focus by itself. The single items are folded, so that the card covers little of a phone. */
+  showInfo(enter = true): void {
+    if (this.banner) return;
+    this.attach();
+    this.host.lang = this.lang;
+    const purposes = [...new Set(this.config.items.map(({ purpose }) => purpose?.[this.lang] ?? purpose?.en ?? purpose?.de).filter((text) => !!text))];
+    const close = h('button', { type: 'button', class: 'answer', 'data-keksdose': 'close-info' }, this.t('infoClose'));
+    close.onclick = () => this.closeInfo();
+    this.banner = h(
+      'section',
+      { 'data-keksdose': 'info', role: 'region', 'aria-labelledby': 'title', class: enter ? 'card enter' : 'card' },
+      h('div', { class: 'text' }, h('h2', { id: 'title', tabindex: '-1' }, this.t('infoTitle')), h('p', {}, this.t('infoIntro')), h('details', {}, h('summary', {}, `${this.t('details')} (${purposes.length})`), h('ul', {}, ...purposes.map((purpose) => h('li', {}, purpose!))))),
+      h('div', { class: 'actions' }, close),
+      h('div', { class: 'foot' }, this.link('privacy'), this.link('imprint')),
+    );
+    this.banner.onkeydown = (event) => {
+      if (event.key === 'Escape') this.closeInfo();
+    };
+    this.root.append(this.banner);
+    this.fitPage();
+    this.resize.observe(this.banner);
+  }
+
+  /** A visitor asked for it, so the focus goes there. */
+  openInfo(): void {
+    this.opener = document.activeElement as HTMLElement | null;
+    this.showInfo();
+    this.root.getElementById('title')?.focus();
+  }
+
+  closeInfo(): void {
+    if (!this.banner || this.offered.length) return;
+    this.closeAll();
+    this.actions.informed();
+    this.opener?.focus?.();
+    this.opener = null;
+  }
+
   /** No scrolling behind a dialog. Below a bar, room so that the end of the page can be scrolled free: the imprint link is usually there. */
   private fitPage(): void {
     if (!this.banner && !this.dialog) this.lost.disconnect();
@@ -352,7 +418,8 @@ export class Dialogs {
         locked
           ? `@media screen{html{${this.gutter}overflow:hidden!important}}`
           : height
-            ? `html{padding-bottom:${height}px!important;scroll-padding-bottom:${height}px!important}@media print{html{padding-bottom:0!important}}`
+            ? // A note steps aside (see aside), so a site that keeps room of its own below a focused element keeps it.
+              `html{padding-bottom:${height}px!important}${this.offered.length ? 'html' : ':where(html)'}{scroll-padding-bottom:${height}px${this.offered.length ? '!important' : ''}}@media print{html{padding-bottom:0!important}}`
             : '',
       );
     } catch {

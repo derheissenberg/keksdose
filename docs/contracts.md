@@ -111,7 +111,8 @@ A site includes two things in its `<head>`, before any other script that stores 
 | | |
 |---|---|
 | `window.keksdose.getConsent()` | The record: `{ necessary: true, functional, analytics, marketing, decided, version, updatedAt }`. Available as soon as the script has run |
-| `window.keksdose.open()` | Opens the settings |
+| `window.keksdose.open()` | Opens the settings. On a site that only informs (`inform`): the card that says what is stored |
+| `window.keksdose.closeInfo()` | Closes that card for good, as its button does, for a site that is also worked by voice. It never touches a question: a script must not answer for a visitor |
 | `keksdose:consent` on `document` | Fired on every choice, `detail` is the record |
 | `[data-keksdose-open]` | Any element with this attribute opens the settings on click (the footer link) |
 
@@ -125,6 +126,7 @@ A site includes two things in its `<head>`, before any other script that stores 
 | `[data-keksdose="dialog"]` | The settings: `role="dialog"`, `aria-modal="true"`, focus stays inside |
 | `input[data-keksdose-category="<id>"]` | One native checkbox per category. `necessary` is checked and disabled. The others start unchecked |
 | `[data-keksdose="save"]` | Applies the checkboxes |
+| `[data-keksdose="info"]`, `[data-keksdose="close-info"]` | The card of a site that asks nothing, and its one button. In place of all of the above, never beside them |
 | `[data-keksdose="language"]` | Switches the banner to the other language. There when `languages` in the consent config names two |
 | `[data-keksdose="credit"]` | "Powered by Keksdose 🍪", below the answers of the dialog (the first layer when it is a dialog, and the settings), never in the bar. There only when the consent config has `credit`: `true` gives plain text, `{ "url": "https://…" }` makes "Keksdose 🍪" a link that opens in a new tab (`rel="noopener noreferrer"`). The cookie is hidden from screen readers; a link says that it opens a new tab. Following it is no answer. In `keksdose.config.json`: `consent.credit`, default off |
 
@@ -133,6 +135,14 @@ An open shadow root is fine; the selectors still reach in. Escape closes the set
 **Dialog or bar.** `layout` in the consent config decides: `dialog` or `bar`. Without it the first layer is the dialog when the config names both the privacy notice and the imprint, and the bar as long as one of them is missing: no lock without knowing which pages have to stay free. A site that writes `"layout": "dialog"` gets the dialog either way.
 
 Three kinds of pages never get the dialog, whatever `layout` says, because a banner must not stand between a visitor and these texts: the page at `privacyUrl`, the page at `imprintUrl` (each in every language the config names), and every path in `openPages` (`/terms/*` covers everything below). There the first layer is the bar, and it takes at most 60 % of the screen's height. The first layer links the privacy notice and the imprint when the config names them. Pages are compared by path alone and loosely, because taking a page for a legal text is the safe mistake: the host, capitals, a slash at the end, `index.html` and `.html` make no difference, and an address that is only a section (`/#privacy`) sets its whole page free. A page that redirects elsewhere is not followed; name the address it ends on. When a site changes pages without loading (history API), the first layer follows. In `keksdose.config.json` the keys are `consent.layout`, `consent.imprintUrl` and `consent.openPages`; `privacyUrl` comes from `notice.url`.
+
+**A site that asks nothing and says so.** With `consent.inform: true` in `keksdose.config.json`, and no entry in the register that needs consent, the script shows a card in place of a question: a title, a sentence or two on what is stored and why (`infoIntro`; write your own, because only you can say it in short), the purpose of every necessary item in the visitor's language, folded, one button, and the links to the privacy notice and the imprint. The names of the items are not on it; they are in the cookie table.
+
+- There is no "accept" and no "reject". Both would do nothing, and a button that does nothing is a false statement to the visitor.
+- It never locks the page, whatever `layout` says, does not take the focus, and comes after the page in the keyboard order. Escape closes it when the focus is inside. While the keyboard is on something the card covers, the card is not seen (`data-aside`), so that a focused link never lies under it.
+- Closing it writes one item, `keksdose_info` in local storage, and no cookie. It belongs in the register like any other item. A fresh visit does not write it, so a scan sees it only through a journey: `{ "name": "info", "url": "/", "steps": [{ "click": "[data-keksdose=\"close-info\"]" }] }`.
+- A closed card is no answer. `getConsent().decided` stays `false`, and no `keksdose:consent` is fired.
+- As soon as one entry needs consent, `consent-config` leaves `inform` out and the banner asks everybody, also those who closed the card. A site with such an entry has to load the script without `defer`, before everything that stores something.
 
 **What the dialog does when things go wrong.** It shows as soon as the page has a body, not only when the page has loaded. The second click of a double click on "Settings" is not an answer, although an answer may sit under the pointer by then. When a site swaps its body and takes the dialog along, it comes back. When something hides it (a content blocker), the page is set free and everything stays denied. A browser that has no `<dialog>` gets the bar.
 
@@ -148,7 +158,7 @@ While the dialog is open, a visitor can do nothing on the page behind it but wai
 | save | Auswahl speichern | Save selection |
 | note | (empty) | (empty) |
 
-All other keys are in `src/consent/texts.ts`: `title`, `intro`, `vendors`, `more`, `withdraw`, `privacy`, `imprint`, `close`, `dialogTitle`, `details`, `always`, `credit` ("Powered by"), `newTab`, and for each category its name (`analytics`) and its purpose (`analyticsPurpose`). Overrides go into `consent.texts.<lang>` of `keksdose.config.json`; `consent-config` carries them over. One text is not replaceable: `language`, the name of the other language on the switch ("English" on a German banner, "Deutsch" on an English one). The switch always shows the tool's own word.
+All other keys are in `src/consent/texts.ts`: `title`, `intro`, `vendors`, `more`, `withdraw`, `privacy`, `imprint`, `close`, `dialogTitle`, `details`, `always`, `credit` ("Powered by"), `newTab`, `infoTitle`, `infoIntro` and `infoClose` for the card of a site that asks nothing, and for each category its name (`analytics`) and its purpose (`analyticsPurpose`). Overrides go into `consent.texts.<lang>` of `keksdose.config.json`; `consent-config` carries them over. One text is not replaceable: `language`, the name of the other language on the switch ("English" on a German banner, "Deutsch" on an English one). The switch always shows the tool's own word.
 
 `note` is a free sentence on the first layer for what only the operator knows: that data leaves the EEA, or that profiles are built. See `docs/banner-checklist.md`.
 

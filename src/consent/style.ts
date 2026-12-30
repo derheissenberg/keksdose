@@ -28,6 +28,7 @@ dialog.card{margin:auto}
 dialog:not([open]){display:none}
 dialog::backdrop{background:var(--keksdose-scrim,rgb(0 0 0/.28));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 section.card{margin:0 1em 1em;max-height:60vh;max-height:60dvh}
+section.card[data-aside]{animation:none;opacity:0;pointer-events:none}
 dialog.loose{position:static;margin:0 1em 1em;max-height:60vh;max-height:60dvh}
 .text{display:grid;gap:.75em;min-height:0;padding:var(--s) var(--s) 0;overflow:auto;overscroll-behavior:contain}
 h2{font-size:1.1875em;line-height:1.25;font-weight:600;letter-spacing:-.012em}

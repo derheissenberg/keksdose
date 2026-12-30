@@ -706,6 +706,155 @@ describe('the page around it', () => {
   });
 });
 
+describe('a site that asks nothing and says so', () => {
+  const INFORM: ConsentConfig = {
+    ...CONFIG,
+    gtm: undefined,
+    inform: true,
+    categories: ['necessary'],
+    items: [
+      { kind: 'indexedDB', pattern: 'shop_basket', match: 'exact', category: 'necessary', vendor: 'Shop', purpose: { de: 'Merkt sich den Warenkorb.', en: 'Remembers your basket.' } },
+      { kind: 'localStorage', pattern: 'keksdose_info', match: 'exact', category: 'necessary', vendor: 'Keksdose', purpose: { de: 'Merkt sich, dass Sie den Hinweis geschlossen haben.', en: 'Remembers that you closed this note.' } },
+    ],
+  };
+  const info = part('info');
+  const close = part('close-info');
+  const call = (page: Page, name: 'open' | 'closeInfo') => page.evaluate((method) => (window as never as Record<'keksdose', Record<string, () => void>>).keksdose[method]!(), name);
+
+  it('says what is stored and why, with one button and no question', async () => {
+    const { context, page, errors } = await open(INFORM);
+    await page.locator(info).waitFor();
+    // The single items are folded, so that the card covers little of a phone.
+    expect(await page.getByText('Remembers your basket.').isVisible()).toBe(false);
+    await page.locator(`${info} summary`).click();
+    expect(await page.getByText('Remembers your basket.').isVisible()).toBe(true);
+    const text = await page.locator(info).innerText();
+    expect(await page.locator(`${info} button`).count()).toBe(1);
+    for (const name of ['reject-all', 'accept-all', 'settings', 'save', 'banner']) expect(await page.locator(part(name)).count(), name).toBe(0);
+    // What the browser calls it is for the cookie table.
+    expect(text).not.toContain('shop_basket');
+    expect(await page.locator(`${info} a`).evaluateAll((links) => links.map((link) => link.getAttribute('href')))).toEqual(['/privacy', '/imprint']);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  it('never locks the page and does not take the focus, also when the config wants a dialog', async () => {
+    const { context, page } = await open({ ...INFORM, layout: 'dialog' }, { body: '<div style="height:1200px"></div><a href="#" id="imprint">Imprint</a>', viewport: { width: 320, height: 568 } });
+    await page.locator(info).waitFor();
+    expect(await page.locator(info).evaluate((card) => card.matches(':modal'))).toBe(false);
+    expect(await focused(page)).toBe('BODY');
+    await page.click('#page', { timeout: 2000 });
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const imprint = (await page.locator('#imprint').boundingBox())!;
+    expect(imprint.y + imprint.height).toBeLessThanOrEqual((await page.locator(info).boundingBox())!.y);
+    await context.close();
+  });
+
+  it('comes after the page for the keyboard, and Enter on its button closes it', async () => {
+    const { context, page } = await open(INFORM);
+    await page.locator(info).waitFor();
+    const stops: unknown[] = [];
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      stops.push(await focused(page));
+    }
+    expect(stops).toEqual(['page', 'footer', 'SUMMARY', 'close-info', 'A', 'A']);
+    await page.locator(close).press('Enter');
+    expect(await page.locator(info).count()).toBe(0);
+    await context.close();
+  });
+
+  it('steps aside while the keyboard is on something it covers, and is still reached with Tab', async () => {
+    // A link that no scrolling frees, as at the foot of a fixed sidebar.
+    const { context, page } = await open(INFORM, { body: '<a href="#" id="top">Top</a><a href="#" id="under" style="position:fixed;left:40px;bottom:40px">Account</a>' });
+    await page.locator(info).waitFor();
+    const opacity = () => page.locator(info).evaluate((card) => getComputedStyle(card).opacity);
+    const onTop = () => page.locator('#under').evaluate((link) => { const { x, y } = link.getBoundingClientRect(); return document.elementFromPoint(x + 5, y + 5) === link; });
+    await page.locator('#top').focus();
+    // It fades in.
+    await expect.poll(opacity).toBe('1');
+    expect(await onTop()).toBe(false);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('under');
+    expect(await opacity()).toBe('0');
+    expect(await onTop()).toBe(true);
+    // The next stop is the card itself, and it is there again.
+    for (let i = 0; i < 6 && (await focused(page)) !== 'close-info'; i++) await page.keyboard.press('Tab');
+    expect(await focused(page)).toBe('close-info');
+    // It fades in.
+    await expect.poll(opacity).toBe('1');
+    await context.close();
+  });
+
+  it('leaves the room a site keeps below a focused element as the site set it', async () => {
+    const { context, page } = await open(INFORM, { body: '<style>html{scroll-padding-bottom:400px}</style><p>Text</p>' });
+    await page.locator(info).waitFor();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollPaddingBottom)).toBe('400px');
+    await context.close();
+  });
+
+  it('is shown once: closing it stores one item and no cookie, and is no answer', async () => {
+    const { context, page } = await open(INFORM);
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+    await page.click(close);
+    expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['keksdose_info']);
+    expect(await context.cookies()).toEqual([]);
+    expect((await consent(page)).decided).toBe(false);
+    await page.reload();
+    expect(await page.locator(info).count()).toBe(0);
+    await context.close();
+  });
+
+  it('closes with Escape from inside, and leaves an Escape elsewhere to the page', async () => {
+    const { context, page } = await open(INFORM);
+    await page.locator('#page').press('Escape');
+    expect(await page.locator(info).count()).toBe(1);
+    await page.locator(close).press('Escape');
+    expect(await page.locator(info).count()).toBe(0);
+    await context.close();
+  });
+
+  it('comes back from the link in the footer, takes the focus there and gives it back', async () => {
+    const { context, page } = await open(INFORM);
+    await page.click(close);
+    await page.focus('#footer');
+    await page.keyboard.press('Enter');
+    expect(await focused(page)).toBe('H2');
+    await page.locator(close).press('Enter');
+    expect(await focused(page)).toBe('footer');
+    await context.close();
+  });
+
+  it('can be closed by the page, which is how a site worked by voice does it', async () => {
+    const { context, page } = await open(INFORM);
+    await page.locator(info).waitFor();
+    await call(page, 'closeInfo');
+    expect(await page.locator(info).count()).toBe(0);
+    await page.reload();
+    expect(await page.locator(info).count()).toBe(0);
+    await context.close();
+  });
+
+  it('follows the language of a page that changes it without loading', async () => {
+    const { context, page } = await open(INFORM);
+    expect(await page.locator(info).textContent()).toContain('Remembers your basket.');
+    await page.evaluate(() => (document.documentElement.lang = 'de'));
+    await expect.poll(() => page.locator(info).textContent()).toContain('Merkt sich den Warenkorb.');
+    expect(await page.locator(info).count()).toBe(1);
+    await context.close();
+  });
+
+  it('gives way to the question as soon as there is one, and a closed note is no answer to it', async () => {
+    const { context, page } = await open({ ...CONFIG, inform: true }, { init: "localStorage.setItem('keksdose_info', 'closed')" });
+    expect(await page.locator(info).count()).toBe(0);
+    expect(await page.locator(part('banner')).count()).toBe(1);
+    await call(page, 'closeInfo');
+    expect(await page.locator(part('banner')).count()).toBe(1);
+    expect((await consent(page)).decided).toBe(false);
+    await context.close();
+  });
+});
+
 it('removes by the most specific item, so that refusing marketing leaves a necessary cookie alone', () => {
   const items = [{ pattern: 'id_*', match: 'prefix' as const, category: 'marketing' }, { pattern: 'id_login', match: 'exact' as const, category: 'necessary' }, { pattern: 'id_ses_*', match: 'prefix' as const, category: 'necessary' }];
   expect(['id_1', 'id_login', 'id_ses_4'].map((name) => ownerOf(items, name)?.category)).toEqual(['marketing', 'necessary', 'necessary']);

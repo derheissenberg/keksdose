@@ -2,6 +2,11 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.4.0
+
+- New command `keksdose check --target <address>`: the check before a change goes live. It scans a local build or a preview and fails (exit code 1) only when something is stored without consent. Every other finding stands in the report and fails nothing.
+- `action/keksdose.yml` has a second job that runs this check on every pull request of the site. Your copy of the file does not change by itself: copy the new one, and set its three lines `BUILD`, `START` and `ADDRESS`.
+
 ## 0.3.0
 
 - **The tool files nothing as `necessary` any more.** What the cookie data calls necessary stays `unclassified`, with the note `classification.suggested: "necessary"`, until you set the category to `necessary` and the status to `confirmed`. Until then it counts as needing consent: it is a `LEAK` when it is stored without an answer, it is not in the banner, and it stands under "Unclassified" in the cookie table. The reason: almost half of the entries in the Open Cookie Database carry that label, Hotjar's tracking cookies among them. Entries you have confirmed stay as they are. An old entry that is `necessary` and still `proposed` is treated like a new one, so confirm it or correct it.

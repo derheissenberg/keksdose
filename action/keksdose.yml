@@ -1,30 +1,76 @@
-# The daily cookie check. Copy this file to .github/workflows/keksdose.yml in the site's repository.
+# The cookie check. Copy this file to .github/workflows/keksdose.yml in the site's repository.
 #
-# What it does: scans the live site. Nothing new: it ends green and says nothing. Findings: it
+# Every day it scans the live site. Nothing new: it ends green and says nothing. Findings: it
 # opens one pull request with the report as its text, and keeps that one up to date. A scan that
 # could not see the site: the job fails, and GitHub sends its usual mail.
+#
+# On every pull request of the site it builds the site, starts it on GitHub's machine and scans that.
+# The check fails when the build stores something without the consent it needs, so that this is seen
+# before it is live. Everything else it finds stands in the job's summary and fails nothing.
 #
 # It never merges, never publishes anything in Tag Manager, and calls no paid service.
 #
 # Before the first run:
 #   1. keksdose is a dev dependency of the site, and .keksdose/register.json is committed.
 #   2. Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+#   3. The three lines BUILD, START and ADDRESS below fit the site.
 name: keksdose
 
 on:
   schedule:
     - cron: '17 4 * * *' # daily, 04:17 UTC. An odd minute, because full hours are crowded
   workflow_dispatch:
-
-permissions:
-  contents: write
-  pull-requests: write
-
-concurrency:
-  group: keksdose
+  pull_request:
 
 jobs:
+  before-go-live:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    concurrency:
+      group: keksdose-check-${{ github.ref }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BUILD: npm run build
+      START: npm start
+      ADDRESS: http://localhost:3000
+      WAIT: 60 # seconds the site gets to start
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: bash -c "$BUILD"
+
+      - name: Start the site and check it
+        run: |
+          bash -c "$START" > site.log 2>&1 &
+          for second in $(seq "$WAIT"); do
+            if curl -s -o /dev/null "$ADDRESS"; then break; fi
+            if [ "$second" -eq "$WAIT" ]; then
+              echo "The site did not answer at $ADDRESS within $WAIT seconds. What it wrote:"
+              cat site.log
+              exit 1
+            fi
+            sleep 1
+          done
+          code=0
+          npx keksdose check --target "$ADDRESS" || code=$?
+          if [ -f .keksdose/report.md ]; then cat .keksdose/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$code"
+
   cookies:
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: keksdose
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

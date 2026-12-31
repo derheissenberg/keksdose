@@ -6,9 +6,9 @@ What the tool promises to the outside: its commands, its files, and what the con
 
 Every command takes `--config <file>` (default `keksdose.config.json` in the current folder). Paths in the config are relative to the config file.
 
-`scan` and `run` also take `--target <address>`: visit a copy of the site instead, a local build (`http://localhost:3000`) or a preview, and write what is found there as if it had been found on `site`. Pages, sitemaps and journeys that name the site's own address are visited on the copy. An item on the copy's own name gets the domain of its register entry, or the host of `site` when the register does not know it. Hosts and writers on the copy's name become the host of `site`. The observation names the copy in `target`, and such a scan does not change `state.json`, so it never counts towards `GONE`. `init` refuses such an observation (exit 2): a register is made from the site itself. `update` takes it, and names the entries whose domain was a guess.
+`scan`, `run` and `check` take `--target <address>`: visit a copy of the site instead, a local build (`http://localhost:3000`) or a preview, and write what is found there as if it had been found on `site`. Pages, sitemaps and journeys that name the site's own address are visited on the copy. An item on the copy's own name gets the domain of its register entry, or the host of `site` when the register does not know it. Hosts and writers on the copy's name become the host of `site`. The observation names the copy in `target`, and such a scan does not change `state.json`, so it never counts towards `GONE`. `init` refuses such an observation (exit 2): a register is made from the site itself. `update` takes it, and names the entries whose domain was a guess.
 
-`scan` and `run` also take `--max-pages <n>` and `--delay <ms>`, which replace `crawl.maxPages` and `crawl.delayMs` for this one run. The crawl visits every page of the sitemap, every page linked from a page it visited, and the pages the config names, up to `maxPages`; what it found beyond that is named in the blind spots. `--delay` pauses before every page the scanner opens, so that a live site is read slowly. Any other command refuses both options (exit 2).
+They also take `--max-pages <n>` and `--delay <ms>`, which replace `crawl.maxPages` and `crawl.delayMs` for this one run. The crawl visits every page of the sitemap, every page linked from a page it visited, and the pages the config names, up to `maxPages`; what it found beyond that is named in the blind spots. `--delay` pauses before every page the scanner opens, so that a live site is read slowly. Any other command refuses both options (exit 2).
 
 | Command | Does | Writes into the data folder |
 |---|---|---|
@@ -16,6 +16,7 @@ Every command takes `--config <file>` (default `keksdose.config.json` in the cur
 | `init` | Creates the register from the last observation, every entry `proposed`. Refuses when a register exists. `--force` makes every entry that is still `proposed` again and keeps all others, so nothing a person decided gets lost | `register.json`, `.gitignore` |
 | `diff` | Compares the last observation with the register and, if configured, the Tag Manager container. Never writes the register | `findings.json`, `report.md`, `state.json` |
 | `run` | `scan`, then `diff`. The daily entry point | as above |
+| `check --target <address>` | `scan`, then `diff`, on a copy of the site before it goes live. Exits 1 only when the findings hold a `LEAK`, and names it. Without `--target`, or with the site's own address, it refuses (exit 2) | `observation.json`, `findings.json`, `report.md` |
 | `update` | Applies the last findings to the register as proposals: new items `proposed`, long-missing items `retire-proposed`, changed items get the measured lifetime, party or setter. Never deletes, never changes the category or the status of an existing entry, with one exception: a `retired` item that is seen again becomes `proposed` | `register.json` |
 | `notice --lang de\|en --format md\|html\|json` | Prints the cookie table | nothing |
 | `notice --write` | Stores the table in all configured languages and remembers what it was built from. With `notice.credit` in the config, the line "Powered by Keksdose 🍪" stands below the table, in every format but `--format json` | `notice.de.md`, `notice.en.md`, `notice.json` |
@@ -35,7 +36,7 @@ Every command takes `--config <file>` (default `keksdose.config.json` in the cur
 
 Any other code is a crash of the tool itself (70) and means the same as 3: conclude nothing.
 
-`diff` and `run` exit 1 when `findings` is not empty, whatever the severity. `gtm audit` exits 1 when it has findings.
+`diff` and `run` exit 1 when `findings` is not empty, whatever the severity. `check` exits 1 only for a `LEAK`. `gtm audit` exits 1 when it has findings.
 
 ## The data folder
 

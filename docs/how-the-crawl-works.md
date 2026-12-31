@@ -128,6 +128,18 @@ The banner's config carries a version, made from which vendors are in which of t
 
 I have not seen this path on GitHub yet. The steps of the workflow were tried with a stand-in for GitHub's command line, and on my site the daily run has had no finding so far, so the first real pull request is still to come.
 
+## Before a change goes live
+
+The same file, [action/keksdose.yml](../action/keksdose.yml), has a second job for the site's own pull requests. It builds the site, starts it on GitHub's machine and runs `npx keksdose check` on it: the same scan with the same register, on a build nobody has visited yet.
+
+It fails when the build stores something without the consent it needs, when the site does not start, and when the scan could not see it. A new cookie that waits for its consent, an open question or an outdated table does not fail it. All of that stands in the job's summary. The job may only read the repository, and it opens nothing.
+
+What it cannot see: a tag you publish in Tag Manager, because that goes live without a pull request, and everything a local build leaves out. If your site loads its analytics only with a setting from the host (an environment variable, for example), the build on GitHub needs that setting too, or the check looks at a site without analytics and passes.
+
+The check also runs on the daily run's own pull request, once somebody has approved its workflows. As long as the site still has the leak that this pull request reports, the check fails there too. Put the repair on the same branch.
+
+A failed check stops nobody from merging, unless you make it a required check in the settings of the repository. That decision is yours.
+
 ## What the crawl does not see
 
 Every report ends with what the crawl could not see. These are always on that list:

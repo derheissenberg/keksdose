@@ -24,6 +24,9 @@ import { scan } from './scanner/scan.js';
 
 const KINDS: StorageKind[] = ['cookie', 'localStorage', 'sessionStorage', 'indexedDB', 'cacheStorage'];
 
+/** The commands that visit pages. */
+const SCANS = ['scan', 'run', 'check'];
+
 const HELP = `keksdose ${VERSION}: a cookie register that maintains itself
 
   keksdose scan [--target <address>] [--max-pages <n>] [--delay <ms>]
@@ -38,6 +41,9 @@ const HELP = `keksdose ${VERSION}: a cookie register that maintains itself
   keksdose diff              Compare the last scan with the register
   keksdose run [--target <address>] [--max-pages <n>] [--delay <ms>]
                              scan, then diff. The daily entry point
+  keksdose check --target <address> [--max-pages <n>] [--delay <ms>]
+                             Before the go-live: scan a local build or a preview, and
+                             fail only when something is stored without consent
   keksdose update            Add the last findings to the register as proposals
   keksdose notice [--lang de|en] [--format md|html|json]
                              Print the cookie table for the privacy notice
@@ -54,6 +60,7 @@ Options
   --help, --version
 
 Exit codes: 0 nothing to report, 1 findings, 2 wrong usage, 3 the scan was unhealthy
+(check: 1 only when something is stored without consent)
 `;
 
 const out = (text: string) => process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
@@ -127,7 +134,7 @@ function runInit(settings: Settings, force: boolean): number {
   return EXIT.ok;
 }
 
-async function runDiff(settings: Settings): Promise<number> {
+async function compare(settings: Settings): Promise<FindingsFile> {
   const { data } = settings;
   const register = readRegister(settings);
   const observation = data.read<Observation>('observation.json', HINT.observation);
@@ -178,12 +185,36 @@ async function runDiff(settings: Settings): Promise<number> {
   }
   data.write('findings.json', file);
   data.writeText('report.md', renderReport(file, observation));
-  if (!observation.health.ok) return note('The scan was unhealthy. The register and the counters stay as they were.'), EXIT.unhealthy;
+  return file;
+}
+
+async function runDiff(settings: Settings): Promise<number> {
+  const { data } = settings;
+  const file = await compare(settings);
+  if (!file.health.ok) return note('The scan was unhealthy. The register and the counters stay as they were.'), EXIT.unhealthy;
   if (!file.findings.length) return out('No findings.'), EXIT.ok;
   const counts = new Map<string, number>();
   for (const { kind } of file.findings) counts.set(kind, (counts.get(kind) ?? 0) + 1);
   out(`${file.findings.length} findings: ${[...counts].map(([kind, count]) => `${count} ${kind}`).join(', ')}. Report: ${data.path('report.md')}`);
   return EXIT.findings;
+}
+
+/**
+ * The check for the site's own pull requests. What it finds goes into the report like every day, but
+ * only a leak fails it: an open question or an outdated table is no reason to stop a change of the site.
+ */
+async function runCheck(settings: Settings): Promise<number> {
+  if (!settings.target) throw new UsageError('"keksdose check" visits a copy of the site before it goes live. Name it with --target, for example "http://localhost:3000". For the site itself there is "keksdose run".');
+  readRegister(settings);
+  await runScan(settings);
+  const file = await compare(settings);
+  if (!file.health.ok) return note('The scan was unhealthy, so nothing can be said about this build.'), EXIT.unhealthy;
+  const leaks = file.findings.filter((finding) => finding.kind === 'LEAK');
+  const others = file.findings.length - leaks.length;
+  if (leaks.length) out(`Stored without consent, so this must not go live:\n${leaks.map((leak) => `  - ${leak.message}`).join('\n')}`);
+  else out('Nothing was stored without consent, as far as this scan could see.');
+  if (others) out(`${others} other ${others === 1 ? 'finding is' : 'findings are'} in the report. They do not fail this check. Report: ${settings.data.path('report.md')}`);
+  return leaks.length ? EXIT.findings : EXIT.ok;
 }
 
 function runUpdate(settings: Settings): number {
@@ -299,14 +330,15 @@ async function main(argv: string[]): Promise<number> {
 
   let settings = loadSettings(configFile);
   if (values.target !== undefined) {
-    if (command !== 'scan' && command !== 'run') throw new UsageError('--target belongs to "keksdose scan" and "keksdose run".');
+    if (!SCANS.includes(command)) throw new UsageError('--target belongs to "keksdose scan", "keksdose run" and "keksdose check".');
     settings = withTarget(settings, values.target);
   }
   if (values['max-pages'] !== undefined || values.delay !== undefined) {
-    if (command !== 'scan' && command !== 'run') throw new UsageError('--max-pages and --delay belong to "keksdose scan" and "keksdose run".');
+    if (!SCANS.includes(command)) throw new UsageError('--max-pages and --delay belong to "keksdose scan", "keksdose run" and "keksdose check".');
     settings = withCrawl(settings, { maxPages: values['max-pages'], delay: values.delay });
   }
   if (command === 'scan') return (await runScan(settings)).health.ok ? EXIT.ok : EXIT.unhealthy;
+  if (command === 'check') return runCheck(settings);
   if (command === 'init') return runInit(settings, values.force ?? false);
   if (command === 'diff') return runDiff(settings);
   if (command === 'update') return runUpdate(settings);

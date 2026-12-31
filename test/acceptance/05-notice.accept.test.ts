@@ -3,7 +3,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Finding, FindingsFile, NoticeRow, Register } from '../../src/contract.js';
 import { EXIT } from '../../src/contract.js';
-import { fixture, must, workdir, type Workdir } from '../helpers/kit.js';
+import { confirmAll, fixture, must, workdir, type Workdir } from '../helpers/kit.js';
 
 const notices = (findings: Finding[]) => findings.filter((f) => f.kind === 'NOTICE');
 
@@ -20,6 +20,11 @@ describe('N · privacy notice', () => {
   });
 
   it('N1 prints a German table with every registered item, grouped by category', () => {
+    // Until a person has confirmed it, nothing is called necessary to a visitor (2026-12-31).
+    const before = must(w.run('notice', '--lang', 'de', '--format', 'md')).stdout;
+    expect(before).toContain('fx_session');
+    expect(before).not.toContain('Notwendig');
+    register = confirmAll(w);
     const md = must(w.run('notice', '--lang', 'de', '--format', 'md')).stdout;
     for (const item of register.items) expect(md, `table contains ${item.pattern}`).toContain(item.pattern);
     for (const heading of ['Notwendig', 'Funktional', 'Statistik', 'Marketing']) expect(md).toContain(heading);

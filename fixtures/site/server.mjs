@@ -35,7 +35,7 @@ const CONSENT_CONFIG = path.join(HERE, 'consent-config.gated.json');
 const DAY = 86400;
 const SITES = ['leaky', 'gated', 'empty', 'broken'];
 const SHOPS = ['leaky', 'gated'];
-const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null });
+const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null, plant: null });
 const flags = Object.fromEntries(SITES.map((s) => [s, newFlags()]));
 let hits = [];
 
@@ -75,6 +75,7 @@ function control(u, res) {
     if (q.has('layout')) f.layout = ['dialog', 'bar'].includes(q.get('layout')) ? q.get('layout') : null;
     if (q.has('moved')) f.moved = q.get('moved') === '1';
     if (q.has('missing')) f.missing = new Set(q.get('missing').split(',').filter(Boolean));
+    if (q.has('plant')) f.plant = /^[\w-]+$/.test(q.get('plant')) ? q.get('plant') : null;
     if (q.has('script')) f.script = q.get('script') || null;
     return json(res, { ok: true, site, flags: { ...f, drop: [...f.drop], missing: [...f.missing] } });
   }
@@ -173,6 +174,7 @@ function siteScript(site) {
     document.cookie = 'fx_cart=1; Max-Age=${7 * DAY}; Path=/; SameSite=Lax';
     button.setAttribute('data-added', '1');
   });
+  ${f.plant ? `document.cookie = '${f.plant}=1; Max-Age=${DAY}; Path=/; SameSite=Lax';` : ''}
   ${f.extra ? `document.cookie = 'fx_new=1; Max-Age=${DAY}; Path=/; SameSite=Lax';` : ''}
 })();
 `;

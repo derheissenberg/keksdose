@@ -70,6 +70,8 @@ describe('the top of the pull request', () => {
     expect(todo).toContain('Acme is not named on the privacy page.');
     expect(todo).not.toContain('What is `odd` for?');
     expect(text).toMatch(/Merging.*confirms nothing/);
+    // GitHub holds the site's own checks back on a pull request a workflow has opened.
+    expect(text).toContain('"Approve workflows to run"');
     expect(text).not.toMatch(/compliant|konform/i);
   });
 

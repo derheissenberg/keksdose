@@ -1,6 +1,6 @@
 {
   "name": "keksdose",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A cookie register that maintains itself: scan, register, diff, Google Tag Manager consent audit, privacy-notice table and a small consent banner.",
   "license": "MIT",

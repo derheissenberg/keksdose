@@ -5,7 +5,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ConsentConfig, FindingsFile, Observation, Register } from '../../src/contract.js';
-import { COPY, FIXTURES, expectedIds, expectedRegister, expectedStates, expectedThirdPartyHosts, fixture, idOf, idsInState, must, origin, workdir, type Workdir } from '../helpers/kit.js';
+import { COPY, FIXTURES, REPO, expectedIds, expectedRegister, expectedStates, expectedThirdPartyHosts, fixture, idOf, idsInState, must, origin, workdir, type Workdir } from '../helpers/kit.js';
 
 describe('E · the gated shop, end to end', () => {
   let w: Workdir;
@@ -164,5 +164,26 @@ describe('E · the gated shop, end to end', () => {
     expect(obs.health.ok).toBe(false);
     expect(obs.health.reasons.join(' ')).toMatch(/"gone".*404/);
     expect(obs.blindSpots.join(' ')).not.toMatch(/ran in full/);
+  });
+
+  // Added 2026-12-31: a host that installs from its cache can put an old consent script live.
+  it('E12 reports a consent script of another version than the tool, and one too old to say its version', async () => {
+    const { version } = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8')) as { version: string };
+    expect(obs.consentScript).toEqual({ version });
+    const old = workdir('gated-old-script', 'gated', { states: ['fresh'], gtm: { containerId: 'GTM-FXGATED', export: path.join(FIXTURES, 'gtm/export-gated.json') } });
+    must(old.run('scan'));
+    must(old.run('init'));
+    try {
+      for (const [script, seen] of [['0.0.1', '0.0.1'], ['none', null]] as const) {
+        await fixture.set('gated', { script });
+        must(old.run('run'), 1);
+        expect(old.read<Observation>('observation.json').consentScript).toEqual({ version: seen });
+        const found = old.read<FindingsFile>('findings.json').findings.filter((f) => f.details?.reason === 'script-outdated');
+        expect(found).toMatchObject([{ kind: 'NOTICE', severity: 'high', details: { live: seen, tool: version } }]);
+        expect(old.text('report.md')).toContain(found[0]!.message);
+      }
+    } finally {
+      await fixture.reset();
+    }
   });
 });

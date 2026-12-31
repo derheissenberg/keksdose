@@ -73,6 +73,7 @@ class Scan {
   private readonly linked = new Set<PageResult>();
   /** What was found at each address of the privacy notice and the imprint. */
   private readonly legal = new Map<string, Found>();
+  private consentScript: { version: string | null } | undefined;
   private browserName = 'chromium';
   /** Measurement hits to Google Analytics that were recorded and not sent. */
   private unsent = 0;
@@ -315,6 +316,10 @@ class Scan {
   private async read(page: Page, target: PageResult, status: number | null, state: ConsentState): Promise<void> {
     const here = new URL(page.url()).origin;
     if (target.path === '/' && here !== this.list.origin) this.list.origin = here;
+    if (target.path === '/' && this.adapter?.scriptVersion) {
+      const version = await within(this.adapter.scriptVersion(page), STEP_TIMEOUT, 'Reading the version of the consent script');
+      if (version !== undefined) this.consentScript = { version };
+    }
     if (this.settings.crawl.follow) {
       const links = await within(page.evaluate(readLinks), STEP_TIMEOUT, 'Reading the links');
       for (const link of links) {
@@ -408,6 +413,7 @@ class Scan {
       hosts,
       blindSpots: this.describeBlindSpots(vanished, found.unread),
       ...(legalPages.length ? { legalPages } : {}),
+      ...(this.consentScript ? { consentScript: this.consentScript } : {}),
     };
   }
 

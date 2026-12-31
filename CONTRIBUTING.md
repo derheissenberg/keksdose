@@ -26,6 +26,16 @@ One acceptance file at a time: `npm run build && npx vitest run -c vitest.accept
 - Write unit tests next to the code you write (`src/**/*.test.ts`).
 - When a contract changes, change `src/contract.ts`, `docs/contracts.md` and the test together, and say in the pull request what you decided and why.
 
+## Every change has its own version
+
+A pull request that changes the package (`src` without its tests, `knowledge`, `README.md`, `LICENSE`, the build or a dependency) raises the version and adds a heading for it to `CHANGELOG.md`:
+
+```bash
+npm version <new version> --no-git-tag-version
+```
+
+CI refuses the pull request otherwise. To see it before, commit and run `node scripts/check-version.mjs origin/main`. A raised version is not a release: nothing is tagged or published by it. The reason is in [docs/updates.md](docs/updates.md).
+
 ## What the tool must never do
 
 A pull request that breaks one of these will not be merged, whatever else it does:

@@ -1,11 +1,12 @@
 // B · The consent script and its banner, in a real browser on the gated shop.
 // The page contract (data attributes, window.keksdose, dataLayer) is in docs/contracts.md.
 import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { ConsentRecord } from '../../src/contract.js';
-import { BROWSER, CONSENT_BUNDLE, fixture, launchBrowser, origin } from '../helpers/kit.js';
+import { BROWSER, CONSENT_BUNDLE, REPO, fixture, launchBrowser, origin } from '../helpers/kit.js';
 
 const part = (name: string) => `[data-keksdose="${name}"]`;
 /**
@@ -251,6 +252,13 @@ describe('B · consent script and banner', () => {
     expect(gzipSync(bundle).length).toBeLessThanOrEqual(10 * 1024);
     const hostsInCode = new Set([...bundle.toString('utf8').matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1]!.toLowerCase()));
     for (const host of hostsInCode) expect(['www.googletagmanager.com', 'www.w3.org']).toContain(host);
+  });
+
+  // Added 2026-12-31, after an old script had gone live unnoticed.
+  it('B15 says which version it is, the one of the package it came with', async () => {
+    const { page } = await visit();
+    const { version } = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8')) as { version: string };
+    expect(await page.evaluate(() => (window as any).keksdose.version)).toBe(version);
   });
 
   it('B12 keeps third-party cookies out until their category is granted', async () => {

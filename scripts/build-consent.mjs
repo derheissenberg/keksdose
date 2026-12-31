@@ -16,6 +16,7 @@ if (!existsSync(entry)) {
   process.exit(0);
 }
 
+const { version } = JSON.parse(readFileSync(path.join(repo, 'package.json'), 'utf8'));
 const { build } = await import('esbuild');
 mkdirSync(path.dirname(outfile), { recursive: true });
 await build({
@@ -26,6 +27,7 @@ await build({
   format: 'iife',
   target: ['es2019'],
   legalComments: 'none',
+  define: { KEKSDOSE_VERSION: JSON.stringify(version) },
 });
 
 const raw = statSync(outfile).size;

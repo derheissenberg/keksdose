@@ -29,12 +29,13 @@ const PORT = Number(process.env.KEKSDOSE_FIXTURE_PORT ?? 4810);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '../..');
 const BUNDLE = path.join(REPO, 'dist/consent/keksdose-consent.js');
+const VERSION = JSON.parse(readFileSync(path.join(REPO, 'package.json'), 'utf8')).version;
 const CONSENT_CONFIG = path.join(HERE, 'consent-config.gated.json');
 
 const DAY = 86400;
 const SITES = ['leaky', 'gated', 'empty', 'broken'];
 const SHOPS = ['leaky', 'gated'];
-const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set() });
+const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null });
 const flags = Object.fromEntries(SITES.map((s) => [s, newFlags()]));
 let hits = [];
 
@@ -74,6 +75,7 @@ function control(u, res) {
     if (q.has('layout')) f.layout = ['dialog', 'bar'].includes(q.get('layout')) ? q.get('layout') : null;
     if (q.has('moved')) f.moved = q.get('moved') === '1';
     if (q.has('missing')) f.missing = new Set(q.get('missing').split(',').filter(Boolean));
+    if (q.has('script')) f.script = q.get('script') || null;
     return json(res, { ok: true, site, flags: { ...f, drop: [...f.drop], missing: [...f.missing] } });
   }
   if (p === '/__fixture/hits') {
@@ -199,7 +201,9 @@ function shop(site, u, res) {
   if (p === '/deep.js') return js(res, site === 'leaky' && keeps(site, 'fx_mystery') ? `document.cookie = 'fx_mystery=1; Max-Age=${DAY}; Path=/; SameSite=Lax';\n` : '\n');
   if (p === '/keksdose/keksdose-consent.js') {
     if (!existsSync(BUNDLE)) return send(res, 404, 'text/javascript', '/* dist/consent/keksdose-consent.js is not built yet */');
-    return js(res, readFileSync(BUNDLE, 'utf8'));
+    // The switch "script": the same script, saying that it is another version ("none": saying nothing, as before 0.2.0).
+    const bundle = readFileSync(BUNDLE, 'utf8');
+    return js(res, f.script ? bundle.replaceAll(`"${VERSION}"`, f.script === 'none' ? 'void 0' : JSON.stringify(f.script)) : bundle);
   }
 
   // The gated shop answers an address it does not have the way a framework does: a page of its own,

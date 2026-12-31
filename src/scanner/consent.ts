@@ -14,12 +14,23 @@ export interface ConsentAdapter {
   choose(page: Page, state: ConsentState): Promise<void>;
   /** Whether the site's own dialog locks this page right now, so that nobody can use what is behind it. */
   locksPage?(page: Page): Promise<boolean>;
+  /** The version the site's own consent script says it has, null when it says none. Undefined: no such script on this page. */
+  scriptVersion?(page: Page): Promise<string | null | undefined>;
 }
 
 const configured = (page: Page) =>
   page.evaluate(() => (window as unknown as { keksdoseConfig?: { categories?: string[] } }).keksdoseConfig?.categories ?? null);
 
 const keksdose: ConsentAdapter = {
+  async scriptVersion(page) {
+    const said = await page.evaluate(() => {
+      const api = (window as unknown as { keksdose?: { version?: unknown } }).keksdose;
+      return api ? { version: typeof api.version === 'string' ? api.version : null } : undefined;
+    });
+    // The page can say anything here. Only what looks like a version goes into a file.
+    return said && (said.version && /^[\w.+-]{1,40}$/.test(said.version) ? said.version : null);
+  },
+
   locksPage(page) {
     // ":modal" is the browser's own word for it: everything outside this element is out of reach.
     return page.evaluate(() => {

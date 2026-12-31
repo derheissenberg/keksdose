@@ -192,6 +192,11 @@ export interface Observation {
    * without the network. `lang` is null when one address serves every language.
    */
   legalPages?: LegalPage[];
+  /**
+   * The Keksdose consent script the start page runs, by its own word. `version` is null for a script
+   * that does not say it: older than 0.2.0. Missing when the page has none, or another banner.
+   */
+  consentScript?: { version: string | null };
 }
 
 export interface LegalPage {
@@ -392,7 +397,7 @@ export interface Finding {
   message: string;
   /**
    * CHANGED: `{ field, from, to }` · LEAK: `{ states, host? }` · MISMATCH: `{ requires, has }` ·
-   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed', page?, endsOn?, vendor?, vendors? }` · COVERAGE: `{ expected, tag }`
+   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated', page?, endsOn?, vendor?, vendors?, live?, tool? }` · COVERAGE: `{ expected, tag }`
    */
   details?: Record<string, unknown>;
 }
@@ -537,6 +542,8 @@ export interface ConsentRecord {
 }
 
 export interface KeksdoseApi {
+  /** The version of the package this script came with. Since 0.2.0. */
+  version: string;
   getConsent(): ConsentRecord;
   /** Opens the settings dialog. On a site that only informs: the card that says what is stored. */
   open(): void;

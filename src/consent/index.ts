@@ -11,6 +11,8 @@ interface KeksdoseWindow {
 }
 
 const SYNC = 'keksdose:sync';
+/** The version of the package. scripts/build-consent.mjs puts it in. */
+declare const KEKSDOSE_VERSION: string;
 
 function start(w: KeksdoseWindow): void {
   const layer = (w.dataLayer = w.dataLayer || []);
@@ -140,6 +142,7 @@ function start(w: KeksdoseWindow): void {
     }));
 
   w.keksdose = {
+    version: KEKSDOSE_VERSION,
     getConsent: record,
     open: () => {
       if (config) whenReady(() => (informs ? ui().openInfo() : ui().openSettings()));

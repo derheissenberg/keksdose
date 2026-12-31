@@ -24,7 +24,7 @@ A search on 2026-12-21 found no other open-source tool that keeps such a registe
 |---|---|---|
 | Find | `scan` | Visits your pages once for every answer a visitor can give to the banner. Writes down cookies, local and session storage, IndexedDB and caches, and who wrote each item |
 | Sort | `init`, `update` | Looks every name up in the Open Cookie Database (2,302 entries) and in your own files. What nobody knows stays unknown until a person decides |
-| Declare | `notice` | The cookie table for your privacy notice, in every language of your site |
+| Declare | `notice` | The cookie table for your privacy notice, and a draft of what the notice has to say about each vendor, in every language of your site. What nobody knows is marked as open |
 | Ask | `consent-config` | A small consent banner in every language of your site, with two identical buttons, settings and a way to withdraw. About 9 KB gzipped, no dependencies |
 | Hold back | the banner; `gtm audit`, `gtm recipe` | The banner tells Google's tags what the visitor allowed (Consent Mode v2) and loads Tag Manager only after consent. The two commands check that every tag in your container waits for its consent, and write a checklist |
 | Remember | the banner | One first-party cookie without an id. Visitors are asked again when a vendor is new in a category, leaves it or moves to another one |

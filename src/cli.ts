@@ -14,6 +14,8 @@ import { openContainer, openContainerForDiff } from './gtm/index.js';
 import { checklist, recipeFile } from './gtm/recipe.js';
 import { loadKnowledge } from './knowledge/index.js';
 import { BUILT_IN, isLanguage, languageFile, languageName, spoken, translationFindings, type LanguageFile } from './languages.js';
+import { claimFindings } from './notice/claims.js';
+import { privacyDraft } from './notice/draft.js';
 import { noticeFindings } from './notice/findings.js';
 import { noticeFile, noticeHtml, noticeMarkdown, noticeRows, type NoticeFile } from './notice/table.js';
 import { SEVERITY, diffItems, nextState, scriptFindings, sortFindings, tagManagerFindings } from './register/diff.js';
@@ -48,7 +50,8 @@ const HELP = `keksdose ${VERSION}: a cookie register that maintains itself
   keksdose update            Add the last findings to the register as proposals
   keksdose notice [--lang <code>] [--format md|html|json]
                              Print the cookie table for the privacy notice
-  keksdose notice --write    Store the table in all configured languages
+  keksdose notice --write    Store the table in all configured languages, and a draft of
+                             what the privacy notice has to say about every vendor
   keksdose language <code>   Write the file for one more language, for example fr, with
                              every text to translate. What is filled in stays
   keksdose consent-config    Generate the banner's config from the register
@@ -154,10 +157,15 @@ async function compare(settings: Settings): Promise<FindingsFile> {
     const previous = data.has('state.json') ? data.read<StateFile>('state.json', '') : null;
     // A copy of the site (a local build, a preview) says nothing about what the site itself still stores.
     const state = observation.target ? (previous ?? { schema: 'keksdose/state@1', lastHealthyScan: null, misses: {} }) : nextState(observation, register, previous);
-    file.findings.push(...diffItems(observation, register, state, loadKnowledge(settings.knowledge), settings.goneAfter));
-    const notice = noticeFindings(observation, register, settings.languages.filter((lang) => settings.words.get(lang)?.notice), data.has('notice.json') ? data.read<NoticeFile>('notice.json', '') : null, settings.noticeCredit, settings.words);
-    file.findings.push(...notice.findings, ...translationFindings(register, settings));
-    file.blindSpots.push(...notice.blindSpots);
+    const knowledge = loadKnowledge(settings.knowledge);
+    file.findings.push(...diffItems(observation, register, state, knowledge, settings.goneAfter));
+    // The register as "keksdose update" would write it. What is missing for a new entry is said on the first day.
+    const proposed = updateRegister(register, file, observation, knowledge).register;
+    const notice = noticeFindings(observation, register, settings.languages.filter((lang) => settings.words.get(lang)?.notice), data.has('notice.json') ? data.read<NoticeFile>('notice.json', '') : null, settings.noticeCredit, settings.words, proposed);
+    file.findings.push(...notice.findings, ...translationFindings(proposed, settings));
+    const claims = claimFindings(observation, proposed, file.findings.flatMap((finding) => (finding.kind === 'LEAK' && finding.item ? [finding.item] : [])));
+    file.findings.push(...claims.findings);
+    file.blindSpots.push(...notice.blindSpots, ...claims.blindSpots);
     if (data.has('consent-config.json') && toJson(makeConsentConfig(register, settings).config) !== toJson(data.read('consent-config.json', ''))) {
       file.findings.push({
         kind: 'NOTICE',
@@ -269,10 +277,12 @@ function runNotice(settings: Settings, options: { lang?: string | undefined; for
   if (options.write) {
     const languages = spoken(settings, 'notice');
     for (const lang of languages) data.writeText(`notice.${lang}.md`, noticeMarkdown(noticeRows(register, lang, words), lang, credit, words));
+    const asks = settings.consent.adapter === 'keksdose';
+    for (const lang of languages) if (words.get(lang)?.draft) data.writeText(`privacy-draft.${lang}.md`, privacyDraft(register, lang, { asks }, words));
     data.write('notice.json', noticeFile(register, languages, credit, words));
     warnUnconfirmed(register);
     warnSilent(settings, languages);
-    out(`Notice written: ${languages.map((lang) => `notice.${lang}.md`).join(', ')} and notice.json in ${data.dir}.`);
+    out(`Notice written: ${languages.map((lang) => `notice.${lang}.md`).join(', ')} and notice.json in ${data.dir}, and the draft for the privacy notice: ${languages.filter((lang) => words.get(lang)?.draft).map((lang) => `privacy-draft.${lang}.md`).join(', ')}.`);
     return EXIT.ok;
   }
   const lang = options.lang ?? settings.languages[0]!;

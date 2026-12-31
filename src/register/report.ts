@@ -19,7 +19,7 @@ const NEXT: Record<Finding['kind'], string> = {
   CHANGED: 'Run `keksdose update` to take over the measured value, or change the site back.',
   GONE: 'Run `keksdose update` to mark the entry `retire-proposed`. A person sets `retired` when the item is really out of use.',
   UNCONFIRMED: 'If the site cannot work without the item, set `category` to `necessary` and `status` to `confirmed` in the register. Otherwise set the category it has. The name alone says nothing: the cookie data files tracking cookies as necessary too.',
-  NOTICE: 'Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. An outdated consent script needs a new install and a new deploy.',
+  NOTICE: 'Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page (`.keksdose/privacy-draft.<language>.md` has a draft for it), correct the sentence that is no longer true, write the text that is missing in a language, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. An outdated consent script needs a new install and a new deploy.',
   COVERAGE: 'Either the tag never fires, or no scripted journey reaches it. Remove the tag or add a journey.',
 };
 

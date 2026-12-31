@@ -106,7 +106,7 @@ describe('N · privacy notice', () => {
       const found = notices(n.read<FindingsFile>('findings.json').findings).filter((f) => f.details?.reason === 'sentence-outdated');
       expect(found).toHaveLength(1);
       expect(found[0]!.message).toContain('Es gibt keine Cookies.');
-      expect(found[0]!.message).toContain('fx_session');
+      expect(found[0]!.details!.items).toContain('cookie:fx_session@leaky.localhost');
       expect(n.text('report.md')).toContain('Es gibt keine Cookies.');
     } finally {
       await fixture.reset();

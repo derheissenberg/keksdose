@@ -206,6 +206,8 @@ export function CookieTable() {
 }
 ```
 
+The text about each vendor is yours. `notice --write` puts a draft next to the table, `.keksdose/privacy-draft.de.md` and so on for each language, with every fact the register holds and `OFFEN:` where you have to add one. Copy what you need into the page: the file is written anew each time, so do not write into it.
+
 The page has to be linked from the footer. If your site has a sitemap, list it there; a site without one names its pages in `crawl.extraUrls`.
 
 ## 6. Tag Manager

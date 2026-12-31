@@ -2,6 +2,12 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.6.0
+
+- `keksdose notice --write` also writes `.keksdose/privacy-draft.<language>.md`: a draft for the privacy notice with a section per vendor, in every language of the site. It says what is stored and what for, how long, how to withdraw, and where each statement comes from. What the register does not hold (address, legal basis, processing in other countries) is marked `OPEN:` (`OFFEN:`) and never invented. The tool uses fixed sentences and no language model.
+- The report warns about sentences on the privacy page that the register contradicts, such as "There are no cookies" (`NOTICE`, reason `sentence-outdated`, severity high). It knows common ways to write them in German and English.
+- What is missing for a new vendor (its name on the privacy page, a translation) is in the report on the day it is found, not only after its entry is merged.
+
 ## 0.5.0
 
 - A site can have any language, not only German and English. `keksdose language fr` writes a file with every text to translate, and once it is filled in, the banner and the cookie table speak French. How: [docs/languages.md](docs/languages.md).

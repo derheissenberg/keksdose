@@ -5,7 +5,7 @@ import { BUILT_IN, isUntranslated, noticeTexts, purposeIn, type Words } from '..
 import { categoryInForce, code, vendorLabel } from '../register/entries.js';
 import type { NoticeTexts, Unit } from './texts.js';
 
-const ORDER: Category[] = ['necessary', 'functional', 'analytics', 'marketing', 'unclassified'];
+export const ORDER: Category[] = ['necessary', 'functional', 'analytics', 'marketing', 'unclassified'];
 
 /** The reference line below the table. The same words as the banner's label, in every language. */
 const CREDIT = { label: 'Powered by', brand: 'Keksdose', cookie: '🍪' } as const;

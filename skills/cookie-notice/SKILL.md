@@ -15,7 +15,7 @@ Status: written on 2026-12-21, not yet run by a model.
 
 1. For every entry without a German `purpose`: write one. One sentence, in plain words, about what the item does for whom. "Zählt Besuche und erkennt einen Browser wieder", not "Dient der Optimierung des Nutzererlebnisses". Write German, do not translate word for word.
 2. Run `npx keksdose notice --write`, and `npx keksdose consent-config` if the site has the banner.
-3. For every vendor that the page does not name: draft a section with these points, and leave open what you cannot know.
+3. For every vendor that the page does not name: start from its section in `.keksdose/privacy-draft.<language>.md`, which the tool wrote from the register, and draft these points, and leave open what you cannot know.
    - who the vendor is (name, address, from the vendor's own page)
    - what is stored and read, and for what
    - the legal basis as the operator states it for the other vendors. Ask if there is none to follow

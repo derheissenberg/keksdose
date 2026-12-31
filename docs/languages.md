@@ -16,13 +16,13 @@ The banner and the cookie table speak German and English out of the box. Any oth
    npx keksdose language fr
    ```
 
-   It is `.keksdose/language.fr.json`, and it holds every text of the banner and the table. `en` is the original, `text` is yours:
+   It is `.keksdose/language.fr.json`, and it holds every text of the banner, the table and the draft for the privacy notice. `en` is the original, `text` is yours:
 
    ```json
    "banner.reject": { "en": "Reject all", "text": "" }
    ```
 
-   Keep `{n}` and `{value}` where the original has them: a number or a lifetime is put in there. Lifetimes such as "2 years" are not in the file, because Node knows them in every language, plurals included.
+   Keep `{n}`, `{value}`, `{category}` and `{open}` where the original has them: a number or a lifetime is put in there. Lifetimes such as "2 years" are not in the file, because Node knows them in every language, plurals included.
 
 3. Write the purpose of every entry in the register in that language, under `purpose`, next to the other ones.
 4. Run `npx keksdose consent-config` and `npx keksdose notice --write`, and publish both.
@@ -39,5 +39,7 @@ Commit the file. When a new version of the tool has a new text, the report names
 | The privacy notice, the imprint or your own sentence for the banner, when only another language has one | The link to the page in another language, or no sentence | The key in the config |
 
 All of these are one finding per language: `NOTICE` with the reason `translation-missing`. None of them stops the go-live check, which only looks at what is stored without consent.
+
+One thing exists in German and English only: the check for sentences on the privacy page that are no longer true. For a page in another language the report says that nobody looked.
 
 A purpose is never filled up from another language. The Open Cookie Database has English purposes only, so on a site in another language this finding is the normal start: it is the list of sentences that somebody has to write.

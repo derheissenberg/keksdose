@@ -48,7 +48,7 @@ function classify(item: ObservedItem, hit: Hit | null): RegisterItem['classifica
   const written = writerText(item.setBy);
   if (!hit) return { source: 'none', confidence: 0, evidence: ['No knowledge file has an entry for this name.', ...(written ? [written] : [])] };
   const { entry, source, alternatives } = hit;
-  const evidence = [`${source}: ${entry.match === 'prefix' ? `names that start with "${entry.name}"` : `"${entry.name}"`} belong to ${entry.vendorName || 'a vendor the source does not name'}.`];
+  const evidence = [`${source}: ${entry.match === 'prefix' ? `names that start with "${entry.name}" belong` : `"${entry.name}" belongs`} to ${entry.vendorName || 'a vendor the source does not name'}.`];
   let confidence = entry.match === 'exact' ? 0.9 : 0.8;
   if (entry.domain && !isWithin(item.domain, entry.domain)) {
     evidence.push(`The source lists the name for ${entry.domain}; it was seen on ${item.domain}.`);

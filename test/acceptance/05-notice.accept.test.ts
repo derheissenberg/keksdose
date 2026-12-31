@@ -81,4 +81,35 @@ describe('N · privacy notice', () => {
     expect(outdated()).toEqual([]);
     await fixture.reset();
   });
+
+  // Added 2026-12-31.
+  it('N6 writes a draft for the privacy notice in every language of the site, with what is unknown marked as open', () => {
+    const n = workdir('notice-draft', 'leaky');
+    must(n.run('scan'));
+    must(n.run('init'));
+    must(n.run('notice', '--write'));
+    const [de, en] = ['de', 'en'].map((lang) => n.text(`privacy-draft.${lang}.md`)) as [string, string];
+    expect(de).toContain('## Fixture Media');
+    expect(de).toContain('**OFFEN:**');
+    expect(en).toContain('## Fixture Media');
+    expect(en).toContain('**OPEN:**');
+    expect(de + en).not.toMatch(/compliant|konform/i);
+  });
+
+  it('N7 warns about a sentence on the privacy page that is no longer true', async () => {
+    await fixture.set('leaky', { says: 'Es gibt keine Cookies.' });
+    try {
+      const n = workdir('notice-sentence', 'leaky', { crawl: { sitemap: false, follow: false, maxPages: 2 } });
+      must(n.run('scan'));
+      must(n.run('init'));
+      must(n.run('diff'), EXIT.findings);
+      const found = notices(n.read<FindingsFile>('findings.json').findings).filter((f) => f.details?.reason === 'sentence-outdated');
+      expect(found).toHaveLength(1);
+      expect(found[0]!.message).toContain('Es gibt keine Cookies.');
+      expect(found[0]!.details!.items).toContain('cookie:fx_session@leaky.localhost');
+      expect(n.text('report.md')).toContain('Es gibt keine Cookies.');
+    } finally {
+      await fixture.reset();
+    }
+  });
 });

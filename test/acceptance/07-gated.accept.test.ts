@@ -96,7 +96,8 @@ describe('E · the gated shop, end to end', () => {
     try {
       must(w.run('run'), 1);
       const { findings } = w.read<FindingsFile>('findings.json');
-      expect(findings.map((f) => `${f.kind} ${f.item}`).sort()).toEqual([`LEAK ${hotjar}`, `NEW ${hotjar}`, `UNCONFIRMED ${hotjar}`]);
+      // Its German purpose is missing as well, and that is said on the same day.
+      expect(findings.map((f) => `${f.kind} ${f.item ?? String(f.details?.reason)}`).sort()).toEqual([`LEAK ${hotjar}`, `NEW ${hotjar}`, 'NOTICE translation-missing', `UNCONFIRMED ${hotjar}`]);
       const report = w.text('report.md');
       expect(report).toContain('## Questions for you');
       expect(report).toMatch(/Hotjar[\s\S]*open-cookie-database[\s\S]*confidence/);

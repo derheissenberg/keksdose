@@ -35,7 +35,7 @@ const CONSENT_CONFIG = path.join(HERE, 'consent-config.gated.json');
 const DAY = 86400;
 const SITES = ['leaky', 'gated', 'empty', 'broken'];
 const SHOPS = ['leaky', 'gated'];
-const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null, plant: null });
+const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null, plant: null, says: null });
 const flags = Object.fromEntries(SITES.map((s) => [s, newFlags()]));
 let hits = [];
 
@@ -75,6 +75,7 @@ function control(u, res) {
     if (q.has('layout')) f.layout = ['dialog', 'bar'].includes(q.get('layout')) ? q.get('layout') : null;
     if (q.has('moved')) f.moved = q.get('moved') === '1';
     if (q.has('missing')) f.missing = new Set(q.get('missing').split(',').filter(Boolean));
+    if (q.has('says')) f.says = q.get('says').replace(/[<>&]/g, '') || null;
     if (q.has('plant')) f.plant = /^[\w-]+$/.test(q.get('plant')) ? q.get('plant') : null;
     if (q.has('script')) f.script = q.get('script') || null;
     return json(res, { ok: true, site, flags: { ...f, drop: [...f.drop], missing: [...f.missing] } });
@@ -234,7 +235,7 @@ function shop(site, u, res) {
     const body = site === 'leaky'
       ? '<p>Wir setzen Fixture Ads ein.</p>'
       : '<p>Der Fixture Shop setzt Google Analytics, Google, Fixture Analytics, Fixture Ads und Fixture Media ein.</p>';
-    return html(res, page(site, lang, 'Datenschutz', body), session);
+    return html(res, page(site, lang, 'Datenschutz', f.says ? `${body}\n<p>${f.says}</p>` : body), session);
   }
   if (p === '/imprint' && site === 'gated') return html(res, page(site, lang, 'Impressum', '<p>Fixture Shop, Musterstraße 1, 12345 Musterstadt.</p>'), session);
   if (p === '/deep/only-in-sitemap') return html(res, page(site, lang, 'Tiefe Seite', '<p>Auf diese Seite verlinkt niemand.</p>\n<script src="/deep.js"></script>'), session);

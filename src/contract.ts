@@ -404,7 +404,7 @@ export interface Finding {
   /**
    * NEW: `{ category, suggested?, confidence, evidence }` · UNCLASSIFIED, UNCONFIRMED: `{ question }` ·
    * CHANGED: `{ field, from, to }` · LEAK: `{ states, host? }` · MISMATCH: `{ requires, has }` ·
-   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated' | 'translation-missing', page?, endsOn?, vendor?, vendors?, live?, tool?, lang?, texts?, items?, settings? }` · COVERAGE: `{ expected, tag }`
+   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated' | 'translation-missing' | 'sentence-outdated', page?, endsOn?, vendor?, vendors?, live?, tool?, lang?, texts?, items?, settings?, claim?, sentence? }` · COVERAGE: `{ expected, tag }`
    */
   details?: Record<string, unknown>;
 }

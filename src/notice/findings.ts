@@ -10,12 +10,13 @@ const NAME = { privacy: 'privacy page', imprint: 'imprint' } as const;
 const label = ({ what, lang }: LegalPage) => `${lang ? `${languageName(lang)} ` : ''}${NAME[what]}`;
 
 /** Has the privacy notice fallen behind the register, in any of its languages? */
-export function noticeFindings(observation: Observation, register: Register, languages: Lang[], written: NoticeFile | null, credit: Credit | null = null, words: Words = BUILT_IN): { findings: Finding[]; blindSpots: string[] } {
+export function noticeFindings(observation: Observation, register: Register, languages: Lang[], written: NoticeFile | null, credit: Credit | null = null, words: Words = BUILT_IN, proposed: Register = register): { findings: Finding[]; blindSpots: string[] } {
   const findings: Finding[] = [];
   const blindSpots: string[] = [];
   const add = (message: string, details: Finding['details']) => findings.push({ kind: 'NOTICE', severity: SEVERITY.NOTICE, message, details });
 
-  const asked = register.items.filter((entry) => entry.status !== 'retired' && ['functional', 'analytics', 'marketing'].includes(entry.category));
+  // With what the last scan found and nobody has taken over yet, so that a new vendor is named on the first day.
+  const asked = proposed.items.filter((entry) => entry.status !== 'retired' && ['functional', 'analytics', 'marketing'].includes(entry.category));
   const vendors = [...new Set(asked.flatMap((entry) => vendorLabel(entry) ?? []))].sort();
   for (const entry of asked.filter((candidate) => !vendorLabel(candidate))) {
     add(`${code(entry.pattern)} needs consent, but the register names no vendor for it. Neither the banner nor the table can say who gets the data.`, { reason: 'vendor-unnamed', item: entry.id });

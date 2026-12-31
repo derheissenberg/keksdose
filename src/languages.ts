@@ -5,15 +5,17 @@ import type { Finding, Lang, Register, RegisterItem } from './contract.js';
 import type { Settings } from './config.js';
 import { TEXTS as BANNER, type TextKey } from './consent/texts.js';
 import { UsageError } from './errors.js';
+import { DRAFT_TEXTS, type DraftTexts } from './notice/draft-texts.js';
 import { NOTICE_TEXTS, type NoticeTexts, type Unit } from './notice/texts.js';
 import { span } from './notice/table.js';
 import { code } from './register/entries.js';
 
-/** What the tool says in one language. `banner` and `notice` are null as long as a text is missing. */
+/** What the tool says in one language. `banner`, `notice` and `draft` are null as long as one of their texts is missing. */
 export interface Language {
   lang: Lang;
   banner: Record<TextKey, string> | null;
   notice: NoticeTexts | null;
+  draft: DraftTexts | null;
   /** What the consent script's own two entries are for. */
   own: Record<string, string>;
   missing: string[];
@@ -32,7 +34,7 @@ const OWN: Record<'de' | 'en', Record<string, string>> = {
   en: { keksdose_consent: 'Remembers your cookie choice.', keksdose_info: 'Remembers that you closed the note about stored data.' },
 };
 
-const builtIn = (lang: 'de' | 'en'): [Lang, Language] => [lang, { lang, banner: BANNER[lang], notice: NOTICE_TEXTS[lang], own: OWN[lang], missing: [] }];
+const builtIn = (lang: 'de' | 'en'): [Lang, Language] => [lang, { lang, banner: BANNER[lang], notice: NOTICE_TEXTS[lang], draft: DRAFT_TEXTS[lang], own: OWN[lang], missing: [] }];
 export const BUILT_IN: Words = new Map([builtIn('de'), builtIn('en')]);
 
 /** Part of a file name, so it is checked before anything is read. */
@@ -62,6 +64,7 @@ function originals(): Map<string, string> {
     }
   };
   walk(NOTICE_TEXTS.en, 'notice');
+  walk(DRAFT_TEXTS.en, 'draft');
   all.set('notice.measured', NOTICE_TEXTS.en.measured('{value}'));
   for (const [key, text] of Object.entries(OWN.en)) all.set(`own.${key}`, text);
   return all;
@@ -111,6 +114,7 @@ export function readWords(lang: Lang, file: LanguageFile | null, fromConfig: Rec
     lang,
     banner: lacks('banner.') ? null : ({ ...OPTIONAL, ...group('banner.') } as Record<TextKey, string>),
     notice: lacks('notice.') ? null : notice(),
+    draft: lacks('draft.') || lacks('notice.') ? null : (group('draft.') as unknown as DraftTexts),
     own: group('own.'),
     missing,
   };
@@ -124,6 +128,12 @@ const incomplete = (lang: Lang, words: Words): string => {
 
 export function noticeTexts(lang: Lang, words: Words): NoticeTexts {
   const texts = words.get(lang)?.notice;
+  if (!texts) throw new UsageError(incomplete(lang, words));
+  return texts;
+}
+
+export function draftTexts(lang: Lang, words: Words): DraftTexts {
+  const texts = words.get(lang)?.draft;
   if (!texts) throw new UsageError(incomplete(lang, words));
   return texts;
 }

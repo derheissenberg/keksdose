@@ -127,9 +127,10 @@ export const fixture = {
    * moved: the gated site's /privacy sends visitors to /legal/privacy, which its banner does not set free ·
    * missing: paths of the gated site that answer 404, with its own page and the banner ·
    * script: the version the gated site's consent script says it is; "none" for one that says nothing ·
-   * plant: a cookie of this name that the shop stores on every page without asking anybody; empty for none.
+   * plant: a cookie of this name that the shop stores on every page without asking anybody; empty for none ·
+   * says: a sentence that stands on the privacy page as well; empty for none.
    */
-  set(site: Site, flags: { drop?: string[]; extra?: boolean; down?: boolean; lang?: 'short' | 'long'; version?: string; layout?: 'dialog' | 'bar'; moved?: boolean; missing?: string[]; script?: string; plant?: string }) {
+  set(site: Site, flags: { drop?: string[]; extra?: boolean; down?: boolean; lang?: 'short' | 'long'; version?: string; layout?: 'dialog' | 'bar'; moved?: boolean; missing?: string[]; script?: string; plant?: string; says?: string }) {
     const q = new URLSearchParams({ site });
     if (flags.drop) q.set('drop', flags.drop.join(','));
     if (flags.extra !== undefined) q.set('extra', flags.extra ? '1' : '0');
@@ -140,6 +141,7 @@ export const fixture = {
     if (flags.moved !== undefined) q.set('moved', flags.moved ? '1' : '0');
     if (flags.missing) q.set('missing', flags.missing.join(','));
     if (flags.script) q.set('script', flags.script);
+    if (flags.says !== undefined) q.set('says', flags.says);
     if (flags.plant !== undefined) q.set('plant', flags.plant);
     return control(`/set?${q}`);
   },

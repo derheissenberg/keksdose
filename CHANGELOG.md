@@ -2,6 +2,13 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.3.0
+
+- **The tool files nothing as `necessary` any more.** What the cookie data calls necessary stays `unclassified`, with the note `classification.suggested: "necessary"`, until you set the category to `necessary` and the status to `confirmed`. Until then it counts as needing consent: it is a `LEAK` when it is stored without an answer, it is not in the banner, and it stands under "Unclassified" in the cookie table. The reason: almost half of the entries in the Open Cookie Database carry that label, Hotjar's tracking cookies among them. Entries you have confirmed stay as they are. An old entry that is `necessary` and still `proposed` is treated like a new one, so confirm it or correct it.
+- To confirm such an entry you now write two fields, `category` and `status`. Setting only the status says that you looked and still do not know.
+- A `NEW` finding names the source of the proposal and how sure it is.
+- The report has a new part near the top, "Questions for you": one question for every item nobody has decided.
+
 ## 0.2.0
 
 - Every change to the package has its own version from now on, and CI checks it. The version stayed at 0.1.0 while the card below was added, so an archive named `keksdose-0.1.0.tgz` can have two contents. Install this one by its new name. [docs/updates.md](docs/updates.md) says why, and how a site updates.

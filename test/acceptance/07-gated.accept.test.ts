@@ -5,7 +5,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ConsentConfig, FindingsFile, Observation, Register } from '../../src/contract.js';
-import { COPY, FIXTURES, REPO, expectedIds, expectedRegister, expectedStates, expectedThirdPartyHosts, fixture, idOf, idsInState, must, origin, workdir, type Workdir } from '../helpers/kit.js';
+import { COPY, FIXTURES, REPO, confirmAll, expectedIds, expectedRegister, expectedStates, expectedThirdPartyHosts, fixture, idOf, idsInState, must, origin, proposedCategory, workdir, type Workdir } from '../helpers/kit.js';
 
 describe('E · the gated shop, end to end', () => {
   let w: Workdir;
@@ -43,12 +43,16 @@ describe('E · the gated shop, end to end', () => {
     const want = expectedRegister('gated');
     expect([...byId.keys()].sort()).toEqual(want.map(idOf).sort());
     for (const item of want) {
-      expect(byId.get(idOf(item))!.category, `category of ${idOf(item)}`).toBe(item.category);
+      expect(byId.get(idOf(item))!.category, `category of ${idOf(item)}`).toBe(proposedCategory(item));
       expect(byId.get(idOf(item))!.vendor, `vendor of ${idOf(item)}`).toBe(item.vendor);
     }
   });
 
   it('E5 the consent config is generated from the register and matches what the page runs on', () => {
+    // What nobody has confirmed as necessary is not shown as necessary. Only the script's own cookie is, which the script itself writes.
+    must(w.run('consent-config'));
+    expect(w.read<ConsentConfig>('consent-config.json').items.filter((item) => item.category === 'necessary').map((item) => item.pattern)).toEqual(['keksdose_consent']);
+    confirmAll(w);
     must(w.run('consent-config'));
     const made = w.read<ConsentConfig>('consent-config.json');
     const page = JSON.parse(readFileSync(path.join(FIXTURES, 'site/consent-config.gated.json'), 'utf8')) as ConsentConfig;
@@ -65,9 +69,7 @@ describe('E · the gated shop, end to end', () => {
 
   it('E6 once a person has confirmed the register, the daily run is silent: exit 0, no findings', () => {
     // What the review of the first pull request does: a person confirms every entry.
-    const register = w.read<Register>('register.json');
-    for (const item of register.items) item.status = 'confirmed';
-    w.write('register.json', register);
+    confirmAll(w);
     must(w.run('notice', '--write'));
 
     must(w.run('run'));
@@ -84,6 +86,32 @@ describe('E · the gated shop, end to end', () => {
     // A new cookie that nobody knows, stored before any choice.
     expect(kinds).toEqual(['LEAK cookie:fx_new@gated.localhost', 'NEW cookie:fx_new@gated.localhost', 'UNCLASSIFIED cookie:fx_new@gated.localhost']);
     await fixture.reset();
+  });
+
+  // Added 2026-12-31. The cookie data labels this tracking cookie of Hotjar "Functional", which there means necessary.
+  it('E13 does not take a new tracking cookie for necessary because the cookie data says so', async () => {
+    const register = w.text('register.json');
+    const hotjar = 'cookie:_hjSessionUser_*@gated.localhost';
+    await fixture.set('gated', { plant: '_hjSessionUser_1234' });
+    try {
+      must(w.run('run'), 1);
+      const { findings } = w.read<FindingsFile>('findings.json');
+      expect(findings.map((f) => `${f.kind} ${f.item}`).sort()).toEqual([`LEAK ${hotjar}`, `NEW ${hotjar}`, `UNCONFIRMED ${hotjar}`]);
+      const report = w.text('report.md');
+      expect(report).toContain('## Questions for you');
+      expect(report).toMatch(/Hotjar[\s\S]*open-cookie-database[\s\S]*confidence/);
+
+      must(w.run('update'));
+      expect(w.read<Register>('register.json').items.find((item) => item.id === hotjar)).toMatchObject({ category: 'unclassified', status: 'proposed', vendorName: 'Hotjar', consent: [], classification: { suggested: 'necessary' } });
+      must(w.run('consent-config'));
+      expect(w.text('consent-config.json')).not.toContain('_hjSessionUser_');
+      const rows = JSON.parse(must(w.run('notice', '--lang', 'de', '--format', 'json')).stdout) as Array<{ name: string; categoryLabel: string }>;
+      expect(rows.find((row) => row.name === '_hjSessionUser_*')!.categoryLabel).toBe('Nicht eingeordnet');
+    } finally {
+      await fixture.reset();
+      w.write('register.json', JSON.parse(register));
+      must(w.run('consent-config'));
+    }
   });
 
   // Added for the go-live: the site is tried out on a local build and on a

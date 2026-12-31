@@ -46,6 +46,19 @@ describe('consent config', () => {
   });
 });
 
+describe('what nobody has confirmed as necessary', () => {
+  it('is not shown as necessary, also when an older version proposed it', () => {
+    const { config, unclassified } = make(entry('old', 'necessary', 'x', { status: 'proposed' }), entry('ok', 'necessary', 'y'));
+    expect(config.items.map((item) => item.pattern)).toEqual(['keksdose_consent', 'ok']);
+    expect(unclassified.map((item) => item.pattern)).toEqual(['old']);
+  });
+  it('is no name on the list of open items when the script itself writes it and shows it', () => {
+    const { config, unclassified } = make(entry('keksdose_consent', 'unclassified', 'Keksdose', { status: 'proposed' }));
+    expect(config.items.map((item) => item.pattern)).toEqual(['keksdose_consent']);
+    expect(unclassified).toEqual([]);
+  });
+});
+
 describe('a site that asks nothing and says so', () => {
   const settings = (consent: object) => settingsFrom({ site: 'https://example.com', consent } as never, '/');
   const configOf = (items: RegisterItem[], consent: object) => makeConsentConfig({ schema: 'keksdose/register@1', site: '', updatedAt: '', items }, settings(consent)).config;

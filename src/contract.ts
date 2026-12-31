@@ -351,6 +351,11 @@ export interface RegisterItem {
     confidence: number;
     evidence: string[];
     original?: string;
+    /**
+     * What the cookie data calls necessary. The tool never writes that as the category: the entry stays
+     * `unclassified` until a person sets `necessary` and `confirmed`.
+     */
+    suggested?: 'necessary';
   };
   /**
    * `proposed`: written by the tool, not yet looked at by a person.
@@ -379,7 +384,7 @@ export type FindingKind =
   | 'UNKNOWN_TAG'
   /** Nobody knows what this item is. It is treated as needing consent. */
   | 'UNCLASSIFIED'
-  /** Proposed as `necessary` but not confirmed by a person. */
+  /** Somebody takes it for `necessary`, and no person has confirmed that. It counts as needing consent. */
   | 'UNCONFIRMED'
   /** The privacy notice, or the banner's config, has fallen behind the register. */
   | 'NOTICE'
@@ -396,6 +401,7 @@ export interface Finding {
   /** One plain English sentence. States what was observed, never whether a site is lawful. */
   message: string;
   /**
+   * NEW: `{ category, suggested?, confidence, evidence }` · UNCLASSIFIED, UNCONFIRMED: `{ question }` ·
    * CHANGED: `{ field, from, to }` · LEAK: `{ states, host? }` · MISMATCH: `{ requires, has }` ·
    * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated', page?, endsOn?, vendor?, vendors?, live?, tool? }` · COVERAGE: `{ expected, tag }`
    */

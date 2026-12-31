@@ -1,8 +1,24 @@
 # Cookie report for leaky.localhost:4840
 
-**Scan healthy.** Scan of 2026-12-28 16:46 UTC: 6 of 6 pages loaded, 12 stored items, 2 third-party hosts. Consent states: fresh.
+**Scan healthy.** Scan of 2026-12-31 08:17 UTC: 6 of 6 pages loaded, 12 stored items, 2 third-party hosts. Consent states: fresh.
 
 **23 findings.**
+
+## Questions for you
+
+Nobody has decided these yet. Until you do, they count as needing consent, are not in the banner, and stand under "unclassified" in the cookie table.
+
+1. What is `fx_3p` on tracker.localhost for, and whose is it? It is written by tracker.localhost, first seen on `/`.
+2. What is `fx_cart` on leaky.localhost for, and whose is it? It is written by leaky.localhost, first seen on `/`.
+3. What is `fx_embed` on media.localhost for, and whose is it? It is written by media.localhost, first seen on `/video`.
+4. What is `fx_lang` on leaky.localhost for, and whose is it? It is written by leaky.localhost, first seen on `/`.
+5. What is `fx_mystery` on leaky.localhost for, and whose is it? It is written by leaky.localhost, first seen on `/deep/only-in-sitemap`.
+6. What is `fx_session` on leaky.localhost for, and whose is it? It is written by leaky.localhost, first seen on `/`.
+7. What is `fx_db` on leaky.localhost for, and whose is it? It is written by tracker.localhost, first seen on `/`.
+8. What is `fx_theme` on leaky.localhost for, and whose is it? It is written by leaky.localhost, first seen on `/`.
+9. What is `fx_tab` on leaky.localhost for, and whose is it? It is written by leaky.localhost, first seen on `/`.
+
+Write the answer into the register: `category`, `vendorName` and `purpose`, and then `status`: `confirmed`.
 
 ## Critical: stored without consent
 
@@ -21,7 +37,7 @@
 - The local storage key `fx_theme` on leaky.localhost was stored on the first visit, before any choice. Nobody has classified it, so it counts as needing consent. Written by a script from leaky.localhost.
 - The session storage key `fx_tab` on leaky.localhost was stored on the first visit, before any choice. Nobody has classified it, so it counts as needing consent. Written by a script from leaky.localhost.
 
-What to do: Hold the script or tag that writes the item back until its category is granted. If the item is strictly necessary, a person sets its category to `necessary` in the register.
+What to do: Hold the script or tag that writes the item back until its category is granted. If the item is strictly necessary, a person sets its category to `necessary` and its status to `confirmed` in the register.
 
 ## High: has to be decided
 
@@ -46,7 +62,7 @@ What to do: Find out who writes the item and why, then set `vendorName`, `vendor
 - Google Analytics stores something that needs consent, but the privacy page /privacy does not name it.
 - Google stores something that needs consent, but the privacy page /privacy does not name it.
 
-What to do: Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy.
+What to do: Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. An outdated consent script needs a new install and a new deploy.
 
 ## Pages
 

@@ -33,6 +33,17 @@ export const consentTypes = (category: Category): ConsentType[] => [...CONSENT_T
 export const writerText = ({ via, host }: { via: string; host: string | null }): string | null =>
   via === 'http' ? `Set by a response header from ${host}.` : via === 'script' && host ? `Written by a script from ${host}.` : null;
 
+/** Taken for necessary by the cookie data, or by an older version of the tool, and no person has said so. */
+export const awaitsNecessary = (entry: Pick<RegisterItem, 'category' | 'status' | 'classification'>): boolean =>
+  entry.status === 'proposed' && (entry.category === 'necessary' || (entry.category === 'unclassified' && entry.classification.suggested === 'necessary'));
+
+/**
+ * The category everything goes by: findings, banner and cookie table. `necessary` counts only after a
+ * person has confirmed it, because half of the cookie data's entries carry that label, Hotjar's tracking
+ * cookies among them.
+ */
+export const categoryInForce = (entry: Pick<RegisterItem, 'category' | 'status' | 'classification'>): Category => (awaitsNecessary(entry) ? 'unclassified' : entry.category);
+
 function classify(item: ObservedItem, hit: Hit | null): RegisterItem['classification'] {
   const written = writerText(item.setBy);
   if (!hit) return { source: 'none', confidence: 0, evidence: ['No knowledge file has an entry for this name.', ...(written ? [written] : [])] };
@@ -54,7 +65,8 @@ function classify(item: ObservedItem, hit: Hit | null): RegisterItem['classifica
 /** A proposal. Only a person turns it into `confirmed`. */
 export function propose(item: ObservedItem, knowledge: Knowledge, seenAt: string): RegisterItem {
   const hit = knowledge.find(item.name, { kind: item.kind, domain: item.domain });
-  const category = hit?.entry.category ?? 'unclassified';
+  const known = hit?.entry.category ?? 'unclassified';
+  const category = known === 'necessary' ? 'unclassified' : known;
   return {
     id: item.id,
     kind: item.kind,
@@ -70,7 +82,7 @@ export function propose(item: ObservedItem, knowledge: Knowledge, seenAt: string
     lifetime: { declared: hit?.entry.retention ?? null, observedDays: item.lifetimeDays ?? null, session: isSession(item) },
     setBy: { via: item.setBy.via, host: item.setBy.host },
     seen: { first: seenAt, last: seenAt, states: item.states, pages: item.pages },
-    classification: classify(item, hit),
+    classification: { ...classify(item, hit), ...(known === 'necessary' ? { suggested: known } : {}) },
     status: 'proposed',
   };
 }

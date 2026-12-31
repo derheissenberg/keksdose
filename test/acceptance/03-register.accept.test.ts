@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Finding, FindingsFile, Register, StateFile } from '../../src/contract.js';
 import { EXIT } from '../../src/contract.js';
-import { expectedIds, expectedItems, expectedRegister, fixture, idOf, must, workdir, type Workdir } from '../helpers/kit.js';
+import { confirmAll, expectedIds, expectedItems, expectedRegister, fixture, idOf, must, proposedCategory, workdir, type Workdir } from '../helpers/kit.js';
 
 const LEAKY = 'leaky.localhost';
 const id = (kind: string, pattern: string, domain = LEAKY) => `${kind}:${pattern}@${domain}`;
@@ -32,7 +32,8 @@ describe('R · register and diff', () => {
     const byId = new Map(register.items.map((item) => [item.id, item]));
     for (const want of expectedRegister('leaky')) {
       const got = byId.get(idOf(want))!;
-      expect(got.category, `category of ${got.id}`).toBe(want.category);
+      expect(got.category, `category of ${got.id}`).toBe(proposedCategory(want));
+      expect(got.classification.suggested, `suggestion for ${got.id}`).toBe(want.category === 'necessary' ? 'necessary' : undefined);
       expect(got.vendor, `vendor of ${got.id}`).toBe(want.vendor);
       expect(got.status, `status of ${got.id}`).toBe('proposed');
     }
@@ -59,14 +60,25 @@ describe('R · register and diff', () => {
     expect(file.schema).toBe('keksdose/findings@1');
     expect(file.health.ok).toBe(true);
 
-    // LEAK: everything that is not necessary and was there before any choice. The unknown cookie counts.
-    const leaks = expectedItems('leaky', 'fresh').filter((item) => item.category !== 'necessary').map(idOf).sort();
+    // LEAK: everything that was there before any choice. The unknown cookie counts, and since 2026-12-31 also
+    // what the cookie data calls necessary, as long as no person has confirmed it.
+    const leaks = expectedIds('leaky', 'fresh');
     expect(items(file.findings, 'LEAK')).toEqual(leaks);
     for (const leak of of(file.findings, 'LEAK')) expect(leak.severity).toBe('critical');
 
     expect(items(file.findings, 'UNCLASSIFIED')).toEqual([id('cookie', 'fx_mystery')]);
     const necessary = expectedItems('leaky', 'fresh').filter((item) => item.category === 'necessary').map(idOf).sort();
     expect(items(file.findings, 'UNCONFIRMED')).toEqual(necessary);
+    // Every item nobody has decided is one question to the person who reads the pull request.
+    const questions = file.findings.filter((f) => f.details?.question).map((f) => f.item).sort();
+    expect(questions).toEqual([...necessary, id('cookie', 'fx_mystery')].sort());
+
+    // Once a person has said yes, the necessary ones are neither a leak nor a question.
+    confirmAll(w);
+    must(w.run('diff'), EXIT.findings);
+    const after = w.read<FindingsFile>('findings.json').findings;
+    expect(items(after, 'LEAK')).toEqual(expectedItems('leaky', 'fresh').filter((item) => item.category !== 'necessary').map(idOf).sort());
+    expect(items(after, 'UNCONFIRMED')).toEqual([]);
     expect(of(file.findings, 'NEW')).toEqual([]);
     expect(of(file.findings, 'GONE')).toEqual([]);
   });

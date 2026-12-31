@@ -94,14 +94,51 @@ describe('diff', () => {
 
   it('says whose a proposed necessary item is, and ranks one from another site higher', () => {
     const seen = observe(item('login'), item('login', { id: 'cookie:login@cdn.example', domain: 'cdn.example', party: 'third', setBy: { via: 'script', host: 'static.cdn.example' } }));
-    const found = diff(seen, initRegister(seen, knowledge)).findings;
+    const all = diff(seen, initRegister(seen, knowledge)).findings;
+    // Since 2026-12-31 it is a leak as well, until a person says that the site cannot work without it.
+    expect(all.filter((f) => f.kind === 'LEAK').length).toBe(2);
+    const found = all.filter((f) => f.kind !== 'LEAK');
     expect(found.map((f) => [f.kind, f.severity])).toEqual([['UNCONFIRMED', 'high'], ['UNCONFIRMED', 'review']]);
     expect(found[0]!.message).toMatch(/belongs to Site\. Written by a script from static\.cdn\.example\. It was stored on the first visit/);
   });
 
+  it('never files an item as necessary by itself: it notes the suggestion and leaves the category open', () => {
+    const [entry] = initRegister(observe(item('login')), knowledge).items;
+    expect(entry).toMatchObject({ category: 'unclassified', consent: [], status: 'proposed', vendorName: 'Site', classification: { suggested: 'necessary', source: 'knowledge-base' } });
+    expect(initRegister(observe(item('_stat')), knowledge).items[0]!.classification).not.toHaveProperty('suggested');
+  });
+
+  it('treats an old entry that was only proposed as necessary in the same way, and stops asking when a person has decided', () => {
+    const seen = observe(item('login'));
+    const register = initRegister(seen, knowledge);
+    const kindsWith = (change: Partial<Register['items'][number]>) => {
+      Object.assign(register.items[0]!, change);
+      return diff(seen, register).findings.map((f) => f.kind).sort();
+    };
+    expect(kindsWith({ category: 'necessary', status: 'proposed' })).toEqual(['LEAK', 'UNCONFIRMED']);
+    expect(kindsWith({ category: 'necessary', status: 'confirmed' })).toEqual([]);
+    expect(kindsWith({ category: 'analytics', status: 'confirmed' })).toEqual(['LEAK']);
+    // Looked at, and still nobody knows: then it is that finding, and not a suggestion again.
+    expect(kindsWith({ category: 'unclassified', status: 'confirmed' })).toEqual(['LEAK', 'UNCLASSIFIED']);
+  });
+
+  it('names source and confidence of a proposal, and turns what is open into one question per item', () => {
+    const seen = observe(item('_stat', { states: ['accept-all'] }), item('login', { states: ['accept-all'] }), item('odd`\n# x', { states: ['accept-all'] }));
+    const { findings } = diff(seen, { schema: 'keksdose/register@1', site: '', updatedAt: '', items: [] });
+    const fresh = findings.filter((f) => f.kind === 'NEW');
+    expect(fresh.find((f) => f.item!.includes('_stat'))).toMatchObject({ details: { category: 'analytics', confidence: 0.9 }, message: expect.stringMatching(/test.*confidence is 0\.9/i) });
+    expect(fresh.find((f) => f.item!.includes('odd'))).toMatchObject({ details: { category: 'unclassified', confidence: 0 } });
+    const report = renderReport(file(seen, findings), seen);
+    const questions = report.split('## Questions for you')[1]!.split('\n## ')[0]!.split('\n').filter((line) => /^\d+\. /.test(line));
+    expect(questions.length).toBe(2);
+    expect(questions.join('\n')).toMatch(/`login`/);
+    expect(questions.join('\n')).toMatch(/`odd' # x`/);
+    expect(renderReport(file(seen, fresh.slice(0, 0)), seen)).not.toContain('Questions for you');
+  });
+
   it('does not count an item as missing while its page fails to load', () => {
     const register = initRegister(observe(item('login', { pages: ['/video'] })), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const broken = observe();
     broken.pages.push({ url: '', path: '/video', source: 'crawl', status: 500, ok: false });
     let { state } = diff(broken, register);
@@ -115,7 +152,7 @@ describe('diff', () => {
     const register = initRegister(observe(item('login')), knowledge);
     const [entry] = register.items;
     const old: StateFile = { schema: 'keksdose/state@1', lastHealthyScan: null, misses: { [entry!.id]: 7 } };
-    entry!.status = 'retire-proposed';
+    Object.assign(entry!, { category: 'necessary', status: 'retire-proposed' });
     const waiting = diff(observe(), register, old);
     expect(waiting.findings).toEqual([]);
     entry!.status = 'confirmed';
@@ -126,7 +163,7 @@ describe('diff', () => {
 
   it('starts counting again when an item flickers, and counts one scan once', () => {
     const register = initRegister(observe(item('login')), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const empty = observe();
     let { state } = diff(empty, register);
     ({ state } = diff(empty, register, state));
@@ -144,7 +181,7 @@ describe('diff', () => {
 
   it('reports a change of party, of writer and of lifetime, and forgives one day', () => {
     const register = initRegister(observe(item('login')), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const now = observe(item('login', { party: 'third', lifetimeDays: null, session: true, setBy: { via: 'http', host: 'cdn.example' } }));
     expect(diff(now, register).findings.map((f) => f.details)).toEqual([
       { field: 'lifetime', from: 30, to: 'session' },
@@ -213,7 +250,7 @@ describe('update', () => {
 
   it('takes over what was measured and leaves category and status alone', () => {
     const register = initRegister(observe(item('login')), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const now = observe(item('login', { lifetimeDays: 5 }));
     const { register: updated } = updateRegister(register, file(now, diff(now, register).findings), now, knowledge);
     expect(updated.items[0]).toMatchObject({ status: 'confirmed', category: 'necessary', lifetime: { observedDays: 5 } });

@@ -54,6 +54,12 @@ describe('table', () => {
     expect(text).toContain('### Nicht eingeordnet');
   });
 
+  it('puts what is only proposed as necessary under "unclassified"', () => {
+    const labels = (status: RegisterItem['status']) => noticeRows(register(entry('a', { category: 'necessary', status })), 'en').map((row) => row.categoryLabel);
+    expect(labels('proposed')).toEqual(['Unclassified']);
+    expect(labels('confirmed')).toEqual(['Necessary']);
+  });
+
   it('escapes what comes from outside', () => {
     const rows = noticeRows(register(entry('a|b', { vendorName: '<b>A & B</b>', purpose: { en: 'x | y_z' } })), 'en');
     expect(noticeMarkdown(rows, 'en')).toContain('| `a\\|b` | \\<b>A & B\\</b> | x \\| y\\_z |');

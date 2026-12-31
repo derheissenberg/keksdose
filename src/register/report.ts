@@ -11,14 +11,14 @@ const GROUPS: Array<[Finding['severity'], string]> = [
 
 /** What a person does about a finding of this kind. One line per kind that occurs. */
 const NEXT: Record<Finding['kind'], string> = {
-  LEAK: 'Hold the script or tag that writes the item back until its category is granted. If the item is strictly necessary, a person sets its category to `necessary` in the register.',
+  LEAK: 'Hold the script or tag that writes the item back until its category is granted. If the item is strictly necessary, a person sets its category to `necessary` and its status to `confirmed` in the register.',
   MISMATCH: 'In Tag Manager, open the tag, go to Advanced Settings, Consent Settings, and require the consent types named here. `keksdose gtm recipe` writes the checklist.',
   UNKNOWN_TAG: 'Find out what the tag stores and give it a consent requirement in Tag Manager.',
   UNCLASSIFIED: 'Find out who writes the item and why, then set `vendorName`, `vendor`, `category` and `purpose` in the register.',
   NEW: 'Run `keksdose update` to add the item to the register as a proposal, then check the entry.',
   CHANGED: 'Run `keksdose update` to take over the measured value, or change the site back.',
   GONE: 'Run `keksdose update` to mark the entry `retire-proposed`. A person sets `retired` when the item is really out of use.',
-  UNCONFIRMED: 'Set `status` to `confirmed` in the register if the site cannot work without the item. Otherwise correct the category.',
+  UNCONFIRMED: 'If the site cannot work without the item, set `category` to `necessary` and `status` to `confirmed` in the register. Otherwise set the category it has. The name alone says nothing: the cookie data files tracking cookies as necessary too.',
   NOTICE: 'Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. An outdated consent script needs a new install and a new deploy.',
   COVERAGE: 'Either the tag never fires, or no scripted journey reaches it. Remove the tag or add a journey.',
 };
@@ -37,6 +37,13 @@ export function renderReport(file: FindingsFile, observation: Observation): stri
         `Consent states: ${observation.states.join(', ')}.`,
     );
     lines.push('', findings.length ? `**${findings.length} ${findings.length === 1 ? 'finding' : 'findings'}.**` : '**No findings.** This covers what the scan could see; the blind spots are listed below.');
+  }
+
+  const questions = findings.filter((finding) => typeof finding.details?.question === 'string');
+  if (questions.length) {
+    lines.push('', '## Questions for you', '', 'Nobody has decided these yet. Until you do, they count as needing consent, are not in the banner, and stand under "unclassified" in the cookie table.', '');
+    lines.push(...questions.map((finding, index) => `${index + 1}. ${finding.details!.question}${finding.kind === 'UNCONFIRMED' ? ' If not, it is `necessary`. If it does, say what it is for: `functional`, `analytics` or `marketing`.' : ''}`));
+    lines.push('', 'Write the answer into the register: `category`, `vendorName` and `purpose`, and then `status`: `confirmed`.');
   }
 
   for (const [severity, title] of GROUPS) {

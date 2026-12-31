@@ -17,7 +17,7 @@ import { noticeFindings } from './notice/findings.js';
 import { noticeFile, noticeHtml, noticeMarkdown, noticeRows, type NoticeFile } from './notice/table.js';
 import { SEVERITY, diffItems, nextState, scriptFindings, sortFindings, tagManagerFindings } from './register/diff.js';
 import { GITIGNORE, checkRegister, initRegister } from './register/init.js';
-import { vendorLabel } from './register/entries.js';
+import { awaitsNecessary, vendorLabel } from './register/entries.js';
 import { renderReport } from './register/report.js';
 import { updateRegister } from './register/update.js';
 import { scan } from './scanner/scan.js';
@@ -122,7 +122,8 @@ function runInit(settings: Settings, force: boolean): number {
   data.write('register.json', register);
   data.writeText('.gitignore', GITIGNORE);
   const open = register.items.filter((item) => item.category === 'unclassified').length;
-  out(`Register written: ${register.items.length} entries${open ? `, ${open} of them without a category` : ''}. Read it and set "status" to "confirmed" where it is right: ${data.path('register.json')}`);
+  const suggested = register.items.filter(awaitsNecessary).length;
+  out(`Register written: ${register.items.length} entries${open ? `, ${open} of them without a category` : ''}${suggested ? ` (the cookie data takes ${suggested} of these for necessary, which only you can say)` : ''}. Read it and set "status" to "confirmed" where it is right: ${data.path('register.json')}`);
   return EXIT.ok;
 }
 
@@ -203,11 +204,11 @@ function runUpdate(settings: Settings): number {
   return EXIT.ok;
 }
 
-/** What the tool proposes as necessary is shown to visitors as necessary. Nobody should publish that unread. */
+/** What only the cookie data takes for necessary stands under "unclassified" for visitors. Nobody should publish that unread. */
 function warnUnconfirmed(register: Register): void {
-  const open = register.items.filter((entry) => entry.category === 'necessary' && entry.status === 'proposed');
+  const open = register.items.filter((entry) => entry.status !== 'retired' && awaitsNecessary(entry));
   if (!open.length) return;
-  note(`${open.length} items are only proposed as necessary, and visitors will read them as necessary: ${open.map((entry) => `${entry.pattern} (${vendorLabel(entry) ?? 'no vendor'})`).join(', ')}. Confirm or correct them in the register before you publish.`);
+  note(`${open.length} items are only proposed as necessary, and visitors will read them as unclassified until you decide: ${open.map((entry) => `${entry.pattern} (${vendorLabel(entry) ?? 'no vendor'})`).join(', ')}. Confirm or correct them in the register before you publish.`);
 }
 
 async function runGtm(settings: Settings, task: 'audit' | 'recipe', file?: string): Promise<number> {
@@ -255,7 +256,7 @@ function runConsentConfig(settings: Settings): number {
   settings.data.write('consent-config.json', config);
   out(`Consent config written: ${settings.data.path('consent-config.json')}. Version ${config.version}, categories: ${config.categories.join(', ')}.`);
   warnUnconfirmed(register);
-  if (unclassified.length) note(`${unclassified.length} items have no category and are not in the banner, so nobody can agree to them: ${unclassified.map((entry) => entry.pattern).join(', ')}.`);
+  if (unclassified.length) note(`${unclassified.length} items are not classified and are not in the banner, so nobody can agree to them: ${unclassified.map((entry) => entry.pattern).join(', ')}.`);
   // The two hints below are about a question, and this site asks none.
   if (config.inform) return EXIT.ok;
   if (config.layout !== 'bar') {

@@ -100,7 +100,7 @@ A page counts as loaded only when it loaded in every consent state. An unhealthy
 | `LEAK` | An item was stored in a state that does not allow its category, for example an analytics cookie on the first visit. Also: Tag Manager was loaded before any consent |
 | `NEW` | An item was found that is not in the register |
 | `UNCLASSIFIED` | Nobody knows what the item is for. It counts as needing consent until a person decides |
-| `UNCONFIRMED` | The tool proposes an item as necessary, and no person has confirmed that yet |
+| `UNCONFIRMED` | The cookie data calls an item necessary, and no person has confirmed that yet. Until then it counts as needing consent |
 | `CHANGED` | Something measured differs from the register: the lifetime, whether the item belongs to your site or to another one (first or third party), or which script or server writes it |
 | `GONE` | A registered item was missing in several healthy scans in a row. How many is `goneAfter` in the config, and the default is three |
 | `NOTICE` | The privacy notice or the banner has fallen behind the register: a vendor is not named, a legal page is missing or locked, the cookie table or the banner's config is outdated, or the site runs a consent script of another version than the tool |

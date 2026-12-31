@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit, type Browser } from 'playwright';
-import type { Category, Config, ConsentState, ItemId, StorageKind } from '../../src/contract.js';
+import type { Category, Config, ConsentState, ItemId, Register, StorageKind } from '../../src/contract.js';
 
 export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PORT = Number(process.env.KEKSDOSE_FIXTURE_PORT ?? 4810);
@@ -126,9 +126,10 @@ export const fixture = {
    * layout: how the gated site's banner shows; without it the script's default decides ·
    * moved: the gated site's /privacy sends visitors to /legal/privacy, which its banner does not set free ·
    * missing: paths of the gated site that answer 404, with its own page and the banner ·
-   * script: the version the gated site's consent script says it is; "none" for one that says nothing.
+   * script: the version the gated site's consent script says it is; "none" for one that says nothing ·
+   * plant: a cookie of this name that the shop stores on every page without asking anybody; empty for none.
    */
-  set(site: Site, flags: { drop?: string[]; extra?: boolean; down?: boolean; lang?: 'short' | 'long'; version?: string; layout?: 'dialog' | 'bar'; moved?: boolean; missing?: string[]; script?: string }) {
+  set(site: Site, flags: { drop?: string[]; extra?: boolean; down?: boolean; lang?: 'short' | 'long'; version?: string; layout?: 'dialog' | 'bar'; moved?: boolean; missing?: string[]; script?: string; plant?: string }) {
     const q = new URLSearchParams({ site });
     if (flags.drop) q.set('drop', flags.drop.join(','));
     if (flags.extra !== undefined) q.set('extra', flags.extra ? '1' : '0');
@@ -139,6 +140,7 @@ export const fixture = {
     if (flags.moved !== undefined) q.set('moved', flags.moved ? '1' : '0');
     if (flags.missing) q.set('missing', flags.missing.join(','));
     if (flags.script) q.set('script', flags.script);
+    if (flags.plant !== undefined) q.set('plant', flags.plant);
     return control(`/set?${q}`);
   },
   /** Requests the third-party hosts have received: `{ host, path, site }[]`. */
@@ -186,6 +188,20 @@ export const expectedIds = (site: Site, state: ConsentState): ItemId[] => expect
 export const expectedThirdPartyHosts = (site: Site, state: ConsentState): string[] => [...(truth.sites[site].states[state].thirdPartyHosts as string[])].sort();
 export const expectedPages = (site: Site): Record<string, 'sitemap' | 'crawl'> => truth.sites[site].pages;
 export const expectedStates = (site: Site): ConsentState[] => Object.keys(truth.sites[site].states) as ConsentState[];
+
+/** The category the tool may write by itself: what the cookie data calls necessary waits for a person (2026-12-31). */
+export const proposedCategory = (item: { category: Category }): Category => (item.category === 'necessary' ? 'unclassified' : item.category);
+
+/** What the review of a first register does: a person says yes to every suggestion, "necessary" included. */
+export function confirmAll(w: Workdir): Register {
+  const register = w.read<Register>('register.json');
+  for (const item of register.items) {
+    if (item.category === 'unclassified' && item.classification.suggested) item.category = item.classification.suggested;
+    item.status = 'confirmed';
+  }
+  w.write('register.json', register);
+  return register;
+}
 
 /** Every expected item of a site across all its states, once. */
 export function expectedRegister(site: Site): ExpectedItem[] {

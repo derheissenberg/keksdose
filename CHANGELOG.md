@@ -2,6 +2,13 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.8.0
+
+- The text of the daily pull request starts with four short sections: what is new and from whom, what the pull request changes, what you decide, and what is left to do on the site. The report in detail follows.
+- New command `keksdose summary --since <folder>`, which writes that text. It compares with the merged state, so a new item is named as new on every day the pull request is open, not only on the first.
+- The text no longer asks for what the pull request has done already ("run `keksdose update`"). It ends at 60,000 characters, because GitHub refuses a longer one.
+- **To do in your site:** copy [action/keksdose.yml](action/keksdose.yml) again and keep your own values in it. The step "Propose the changes" is new.
+
 ## 0.7.0
 
 - The day a site gets its first entry that needs consent, the report says that the site has to start asking, because of which entry, and what has to change in the page (`NOTICE`, all of severity high): `question-starts`, `script-not-first` (the consent script has `defer` or `async`, is a module, or stands behind somebody else's script), `script-missing` and `settings-link-missing`, each with the pages. As long as no entry needs consent, none of this is asked for.

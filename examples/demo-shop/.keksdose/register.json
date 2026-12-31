@@ -1,7 +1,7 @@
 {
   "schema": "keksdose/register@1",
   "site": "http://leaky.localhost:4840",
-  "updatedAt": "2026-12-31T08:17:15.536Z",
+  "updatedAt": "2026-12-31T09:07:38.902Z",
   "items": [
     {
       "id": "cookie:_ga_*@leaky.localhost",
@@ -31,7 +31,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -77,7 +77,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -89,7 +89,7 @@
         "source": "knowledge-base",
         "confidence": 0.9,
         "evidence": [
-          "keksdose: \"_ga\" belong to Google Analytics.",
+          "keksdose: \"_ga\" belongs to Google Analytics.",
           "Written by a script from tracker.localhost."
         ]
       },
@@ -124,7 +124,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -136,7 +136,7 @@
         "source": "knowledge-base",
         "confidence": 0.9,
         "evidence": [
-          "open-cookie-database: \"_gcl_au\" belong to Google.",
+          "open-cookie-database: \"_gcl_au\" belongs to Google.",
           "Written by a script from tracker.localhost."
         ]
       },
@@ -165,7 +165,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -206,7 +206,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -247,7 +247,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -288,7 +288,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -329,7 +329,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -370,7 +370,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -411,7 +411,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -452,7 +452,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],
@@ -493,7 +493,7 @@
       },
       "seen": {
         "first": "2026-12-28T16:46:52.389Z",
-        "last": "2026-12-31T08:17:15.536Z",
+        "last": "2026-12-31T09:07:38.902Z",
         "states": [
           "fresh"
         ],

@@ -4,10 +4,10 @@ import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { loadSettings, withCrawl, withTarget, type Settings } from './config.js';
 import { makeConsentConfig } from './consent-config.js';
-import type { FindingsFile, Observation, Register, StateFile, StorageKind } from './contract.js';
+import type { ConsentConfig, FindingsFile, Observation, Register, StateFile, StorageKind } from './contract.js';
 import { EXIT } from './contract.js';
 import { UsageError, messageOf } from './errors.js';
-import { VERSION, toJson } from './files.js';
+import { DataFolder, VERSION, toJson } from './files.js';
 import { auditContainer, coverageFindings, loadTagKnowledge } from './gtm/audit.js';
 import { ContainerUnavailable } from './gtm/container.js';
 import { openContainer, openContainerForDiff } from './gtm/index.js';
@@ -22,6 +22,7 @@ import { SEVERITY, diffItems, nextState, scriptFindings, sortFindings, tagManage
 import { GITIGNORE, checkRegister, initRegister } from './register/init.js';
 import { awaitsNecessary, vendorLabel } from './register/entries.js';
 import { switchFindings } from './register/switch.js';
+import { summary, type Files } from './register/summary.js';
 import { renderReport } from './register/report.js';
 import { updateRegister } from './register/update.js';
 import { scan } from './scanner/scan.js';
@@ -49,6 +50,10 @@ const HELP = `keksdose ${VERSION}: a cookie register that maintains itself
                              Before the go-live: scan a local build or a preview, and
                              fail only when something is stored without consent
   keksdose update            Add the last findings to the register as proposals
+  keksdose summary --since <folder>
+                             The text of the daily pull request: what is new, what
+                             changed, what you decide, then the report. <folder> is
+                             the data folder as it was before
   keksdose notice [--lang <code>] [--format md|html|json]
                              Print the cookie table for the privacy notice
   keksdose notice --write    Store the table in all configured languages, and a draft of
@@ -81,6 +86,7 @@ function parse(argv: string[]) {
         config: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
+        since: { type: 'string' },
         kind: { type: 'string' },
         json: { type: 'boolean' },
         force: { type: 'boolean' },
@@ -227,6 +233,24 @@ async function runCheck(settings: Settings): Promise<number> {
   else out('Nothing was stored without consent, as far as this scan could see.');
   if (others) out(`${others} other ${others === 1 ? 'finding is' : 'findings are'} in the report. They do not fail this check. Report: ${settings.data.path('report.md')}`);
   return leaks.length ? EXIT.findings : EXIT.ok;
+}
+
+/** GitHub takes 65536 characters as the text of a pull request, and refuses the whole call for one more. */
+const LONGEST_BODY = 60_000;
+
+function runSummary(settings: Settings, since: string | undefined): number {
+  const { data, languages } = settings;
+  if (!since || !existsSync(since)) throw new UsageError('Name the data folder as it was before: keksdose summary --since <folder>');
+  const file = data.read<FindingsFile>('findings.json', HINT.findings);
+  const observation = data.read<Observation>('observation.json', HINT.observation);
+  const read = (folder: DataFolder): Files => ({
+    register: folder.has('register.json') ? checkRegister(folder.read<Register>('register.json', '')) : null,
+    consentConfig: folder.has('consent-config.json') ? folder.read<ConsentConfig>('consent-config.json', '') : null,
+    texts: Object.fromEntries(languages.flatMap((lang) => [`notice.${lang}.md`, `privacy-draft.${lang}.md`]).filter((name) => folder.has(name)).map((name) => [name, folder.readText(name)])),
+  });
+  const text = renderReport(file, observation, summary({ site: file.site, before: read(new DataFolder(since)), after: read(data), findings: file.findings, languages }));
+  out(text.length > LONGEST_BODY ? `${text.slice(0, text.lastIndexOf('\n', LONGEST_BODY))}\n\nThe rest does not fit here. It is in the summary of the daily run, under Actions.` : text);
+  return EXIT.ok;
 }
 
 function runUpdate(settings: Settings): number {
@@ -376,6 +400,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'init') return runInit(settings, values.force ?? false);
   if (command === 'diff') return runDiff(settings);
   if (command === 'update') return runUpdate(settings);
+  if (command === 'summary') return runSummary(settings, values.since);
   if (command === 'gtm audit' || command === 'gtm recipe') return runGtm(settings, command === 'gtm audit' ? 'audit' : 'recipe', values.container);
   if (command === 'consent-config') return runConsentConfig(settings);
   if (command === 'language') return runLanguage(settings, positionals[1]);

@@ -31,7 +31,7 @@ const part = (text: string, title: string) => text.split(`\n## ${title}\n`)[1]?.
 describe('the top of the pull request', () => {
   it('says what is new, from whom, what for, and whether it is stored without asking', () => {
     const text = write(files([old]), files([old, entry('_stat')]), [leak]);
-    expect(text).toMatch(/^# Cookies on example\.com: 1 new\n/);
+    expect(text).toMatch(/^# Cookies on example\.com: 1 new, 1 decision for you\n/);
     const fresh = part(text, 'What is new');
     expect(fresh).toMatch(/`_stat`.*cookie.*Acme.*analytics.*Counts visits\./);
     expect(fresh).toMatch(/without asking/);
@@ -66,7 +66,7 @@ describe('the top of the pull request', () => {
     expect(decide[1]).toMatch(/`_stat`.*analytics.*Acme/);
     expect(decide[2]).toMatch(/`gone`.*use/);
     const todo = part(text, 'What is left to do on the site');
-    expect(todo).toMatch(/`_stat`.*until/);
+    expect(todo).toMatch(/until a visitor has agreed.*`_stat`/);
     expect(todo).toContain('Acme is not named on the privacy page.');
     expect(todo).not.toContain('What is `odd` for?');
     expect(text).toMatch(/Merging.*confirms nothing/);

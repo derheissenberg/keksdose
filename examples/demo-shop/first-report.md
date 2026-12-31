@@ -1,8 +1,8 @@
 # Cookie report for leaky.localhost:4840
 
-**Scan healthy.** Scan of 2026-12-31 08:17 UTC: 6 of 6 pages loaded, 12 stored items, 2 third-party hosts. Consent states: fresh.
+**Scan healthy.** Scan of 2026-12-31 09:07 UTC: 6 of 6 pages loaded, 12 stored items, 2 third-party hosts. Consent states: fresh.
 
-**23 findings.**
+**25 findings.**
 
 ## Questions for you
 
@@ -55,14 +55,21 @@ What to do: Hold the script or tag that writes the item back until its category 
 
 What to do: Find out who writes the item and why, then set `vendorName`, `vendor`, `category` and `purpose` in the register.
 
+### NOTICE
+
+- The site has to ask for consent, and the config says it has no banner. What needs consent: `_ga_*` (`Google Analytics`, analytics), `_ga` (`Google Analytics`, analytics), `_gcl_au` (`Google`, marketing). Set `"consent": { "adapter": "keksdose" }` in keksdose.config.json, run "keksdose consent-config", load the consent script first in the `<head>` of every page, and put a link with `data-keksdose-open` into the footer.
+
+What to do: Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page (`.keksdose/privacy-draft.<language>.md` has a draft for it), correct the sentence that is no longer true, write the text that is missing in a language, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. A site that starts to ask needs the new config, the consent script in front of everything else, and a link to the settings on every page. An outdated consent script needs a new install and a new deploy.
+
 ## To review
 
 ### NOTICE
 
 - Google Analytics stores something that needs consent, but the privacy page /privacy does not name it.
 - Google stores something that needs consent, but the privacy page /privacy does not name it.
+- The purpose or the lifetime is not written in German for one entry of the register: `_gcl_au`. Visitors read that it is not translated yet.
 
-What to do: Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. An outdated consent script needs a new install and a new deploy.
+What to do: Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page (`.keksdose/privacy-draft.<language>.md` has a draft for it), correct the sentence that is no longer true, write the text that is missing in a language, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. A site that starts to ask needs the new config, the consent script in front of everything else, and a link to the settings on every page. An outdated consent script needs a new install and a new deploy.
 
 ## Pages
 
@@ -92,6 +99,7 @@ This scan did not cover:
 - Anything that only happens after an interaction, apart from the scripted ones (add-to-cart).
 - Anything a page stores later than a few seconds after it has loaded.
 - Other browsers, devices and countries. This was one headless Chromium on one machine.
+- The text of the privacy page: only common sentences such as "no cookies" or "only necessary cookies" were compared with what the site stores. Nobody judged the rest of the text.
 
 ---
 

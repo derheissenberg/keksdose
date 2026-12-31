@@ -1,7 +1,7 @@
 # The cookie check. Copy this file to .github/workflows/keksdose.yml in the site's repository.
 #
 # Every day it scans the live site. Nothing new: it ends green and says nothing. Findings: it
-# opens one pull request with the report as its text, and keeps that one up to date. A scan that
+# opens one pull request that says what is new and what you decide, and keeps that one up to date. A scan that
 # could not see the site: the job fails, and GitHub sends its usual mail.
 #
 # On every pull request of the site it builds the site, starts it on GitHub's machine and scans that.
@@ -131,6 +131,12 @@ jobs:
           npx keksdose update
           npx keksdose notice --write
           if [ -f .keksdose/consent-config.json ]; then npx keksdose consent-config; fi
+          # Once more, so that the text only asks for what these files have not done already.
+          npx keksdose diff || [ "$?" -eq 1 ]
+          # What is new is measured against the merged state, so it stays in the text as long as this is open.
+          mkdir -p "$RUNNER_TEMP/before"
+          git archive "origin/$base" .keksdose | tar -x -C "$RUNNER_TEMP/before"
+          npx keksdose summary --since "$RUNNER_TEMP/before/.keksdose" > "$RUNNER_TEMP/body.md"
           git add .keksdose
           if ! git diff --cached --quiet; then
             git commit -m 'Cookie register: proposals from the daily scan'
@@ -141,9 +147,9 @@ jobs:
 
           if [ -n "$open" ]; then
             git push origin "$BRANCH"
-            gh pr edit "$open" --body-file .keksdose/report.md
+            gh pr edit "$open" --body-file "$RUNNER_TEMP/body.md"
           else
             # No open pull request, so whatever is left of this branch has been merged or closed.
             git push --force origin "$BRANCH"
-            gh pr create --base "$base" --head "$BRANCH" --title 'Cookies: the daily scan found something' --body-file .keksdose/report.md
+            gh pr create --base "$base" --head "$BRANCH" --title 'Cookies: the daily scan found something' --body-file "$RUNNER_TEMP/body.md"
           fi

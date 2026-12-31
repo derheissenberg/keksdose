@@ -49,7 +49,7 @@ A pull request that breaks one of these will not be merged, whatever else it doe
 
 ## Words
 
-Code and documents are in English. The banner's texts exist in German and English, and the German is written as German, not translated word for word. Everything a user reads is in plain words: what was observed and what to do next.
+Code and documents are in English. The banner's and the table's texts exist in German and English (`src/consent/texts.ts`, `src/notice/texts.ts`), every other language is a file in the site's repository, and the German is written as German, not translated word for word. Everything a user reads is in plain words: what was observed and what to do next.
 
 ## Dependencies
 

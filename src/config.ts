@@ -2,6 +2,7 @@ import path from 'node:path';
 import type { Config, ConsentState, Credit, Journey, Lang, LegalPage, LocalUrl } from './contract.js';
 import { UsageError } from './errors.js';
 import { DataFolder, readJson } from './files.js';
+import { BUILT_IN, isLanguage, readWords, type Words } from './languages.js';
 
 /** The config with its defaults filled in and its paths made absolute. */
 export interface Settings {
@@ -14,6 +15,8 @@ export interface Settings {
   target: string | null;
   data: DataFolder;
   languages: Lang[];
+  /** The texts of every language, those from the site's own files included. */
+  words: Words;
   crawl: { sitemap: boolean; follow: boolean; maxPages: number; delayMs: number; extraUrls: string[]; exclude: string[] };
   journeys: Journey[];
   consent: NonNullable<Config['consent']>;
@@ -37,9 +40,9 @@ export const legalUrls = (settings: Pick<Settings, 'noticeUrl' | 'consent'>): Ar
   ...localUrls(settings.consent.imprintUrl).map((page) => ({ what: 'imprint' as const, ...page })),
 ];
 
-const isLocalUrl = (value: unknown): boolean =>
+const isLocalUrl = (value: unknown, languages: Lang[]): boolean =>
   (typeof value === 'string' && value !== '') ||
-  (!!value && typeof value === 'object' && Object.keys(value).length > 0 && Object.entries(value).every(([lang, url]) => (lang === 'de' || lang === 'en') && typeof url === 'string' && url !== ''));
+  (!!value && typeof value === 'object' && Object.keys(value).length > 0 && Object.entries(value).every(([lang, url]) => (BUILT_IN.has(lang) || languages.includes(lang)) && typeof url === 'string' && url !== ''));
 
 const STATES = ['fresh', 'reject-all', 'accept-all', 'only:functional', 'only:analytics', 'only:marketing'];
 
@@ -64,7 +67,7 @@ export function settingsFrom(config: Config, base: string): Settings {
   }
 
   const languages = config.languages ?? ['de', 'en'];
-  if (!languages.length || languages.some((lang) => lang !== 'de' && lang !== 'en')) throw wrong('"languages" can hold "de" and "en".');
+  if (!Array.isArray(languages) || !languages.length || !languages.every(isLanguage)) throw wrong('"languages" is a list of language codes, for example ["de", "en", "fr"].');
 
   const consent = config.consent ?? { adapter: 'none' };
   if (!['none', 'keksdose', 'selectors'].includes(consent.adapter)) throw wrong('"consent.adapter" is one of "none", "keksdose" and "selectors".');
@@ -91,8 +94,8 @@ export function settingsFrom(config: Config, base: string): Settings {
   };
   const consentCredit = creditOf(consent.credit, 'consent.credit');
   const noticeCredit = creditOf(config.notice?.credit, 'notice.credit');
-  if (consent.imprintUrl !== undefined && !isLocalUrl(consent.imprintUrl)) throw wrong('"consent.imprintUrl" is one path, for example "/imprint", or one per language: { "de": "/impressum", "en": "/imprint" }.');
-  if (config.notice?.url !== undefined && !isLocalUrl(config.notice.url)) throw wrong('"notice.url" is one path, for example "/privacy", or one per language: { "de": "/datenschutz", "en": "/privacy" }.');
+  if (consent.imprintUrl !== undefined && !isLocalUrl(consent.imprintUrl, languages)) throw wrong('"consent.imprintUrl" is one path, for example "/imprint", or one per language: { "de": "/impressum", "en": "/imprint" }.');
+  if (config.notice?.url !== undefined && !isLocalUrl(config.notice.url, languages)) throw wrong('"notice.url" is one path, for example "/privacy", or one per language: { "de": "/datenschutz", "en": "/privacy" }.');
   if (consent.openPages && !(Array.isArray(consent.openPages) && consent.openPages.every((page) => typeof page === 'string'))) throw wrong('"consent.openPages" is a list of paths, for example ["/en/privacy"].');
   if (consent.inform !== undefined && typeof consent.inform !== 'boolean') throw wrong('"consent.inform" is true or false.');
   if (consent.inform && consent.adapter !== 'keksdose') throw wrong('"consent.inform" is shown by the Keksdose script, so it needs "consent.adapter": "keksdose".');
@@ -126,11 +129,15 @@ export function settingsFrom(config: Config, base: string): Settings {
     if (!journey.name || !journey.url || !Array.isArray(journey.steps)) throw wrong('every journey needs a "name", a "url" and "steps".');
   }
 
+  const data = new DataFolder(path.resolve(base, config.dir ?? '.keksdose'));
+  const own = languages.filter((lang) => !BUILT_IN.has(lang)).map((lang) => [lang, readWords(lang, data.has(`language.${lang}.json`) ? data.read(`language.${lang}.json`, '') : null, consent.texts?.[lang])] as const);
+
   return {
     site: site.origin,
     target: null,
-    data: new DataFolder(path.resolve(base, config.dir ?? '.keksdose')),
+    data,
     languages: [...new Set(languages)],
+    words: new Map([...BUILT_IN, ...own]),
     crawl: {
       sitemap: config.crawl?.sitemap ?? true,
       follow: config.crawl?.follow ?? true,

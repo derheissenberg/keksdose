@@ -5,9 +5,12 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, devices, firefox, webkit, type BrowserContext, type BrowserContextOptions, type BrowserType, type Page } from 'playwright';
-import type { Config, Lang, Register, RegisterItem, StorageKind } from '../../src/contract.js';
+import type { Config, Register, RegisterItem, StorageKind } from '../../src/contract.js';
 import { CLI, REPO, type CliResult } from '../helpers/kit.js';
 import { consentKind, storageOf } from '../helpers/launch-checks.js';
+
+/** The languages the launch tests know the words of. A site can have others. */
+export type Lang = 'de' | 'en';
 
 // ---------------------------------------------------------------- the site
 

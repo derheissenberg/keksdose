@@ -13,7 +13,7 @@ From top to bottom:
 | Part | In the picture | Where it comes from |
 |---|---|---|
 | Title | "Cookies on this website" | The tool's default text |
-| Language switch | "Deutsch" | Your config: it is there when `languages` names two |
+| Language switch | "Deutsch" | Your config: one for each other language in `languages` |
 | Introduction | "If you agree, we store data on your device, read it and process it:" | The tool's default text |
 | One line per category | "Analytics · Google Analytics" | **The register.** A category is offered when at least one entry is filed under it. The names behind it are the vendors of those entries. With more than four vendors the line shows three and "2 more" |
 | What the category is for | "Count visits and see which pages are read." | The tool's default text for that category |
@@ -68,13 +68,13 @@ Every default text has a key, and your config can replace it per language:
 }
 ```
 
-One text cannot be replaced: the name of the other language on the switch. The keys are `title`, `intro`, `vendors`, `more`, `note`, `withdraw`, `privacy`, `imprint`, `reject`, `accept`, `settings`, `save`, `close`, `dialogTitle`, `details`, `always`, `credit` and `newTab`, the four category names (`necessary`, `functional`, `analytics`, `marketing`) and their purposes (`analyticsPurpose` and so on). The German and English defaults are in [src/consent/texts.ts](../src/consent/texts.ts).
+One text cannot be replaced: the name of a language on the switch. The keys are `title`, `intro`, `vendors`, `more`, `note`, `withdraw`, `privacy`, `imprint`, `reject`, `accept`, `settings`, `save`, `close`, `dialogTitle`, `details`, `always`, `credit` and `newTab`, the four category names (`necessary`, `functional`, `analytics`, `marketing`) and their purposes (`analyticsPurpose` and so on). The German and English defaults are in [src/consent/texts.ts](../src/consent/texts.ts).
 
 After every change to the register or the config, run `npx keksdose consent-config` again and deploy the new `.keksdose/consent-config.json`. When you forget it, the daily run tells you that the banner shows an older state.
 
-## Two languages
+## Languages
 
-The banner speaks German and English. It takes the language the page declares for its content: the `lang` on `<main>` or on an element above it, and otherwise the one on `<html>`. A visitor can switch with one click. The switch holds until the page is loaded again and is not stored, because storing it would need consent first.
+The banner speaks the languages your config names under `languages`. German and English come with the package, and [languages.md](languages.md) says how to add another one. The banner takes the language the page declares for its content: the `lang` on `<main>` or on an element above it, and otherwise the one on `<html>`. A visitor can switch with one click. The switch holds until the page is loaded again and is not stored, because storing it would need consent first.
 
 ## A dialog or a bar
 

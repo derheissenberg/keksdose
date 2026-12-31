@@ -128,7 +128,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-Keep your own `lang`: the banner speaks the language the page declares for its content, German for `de` and English for everything else, and a visitor can switch. On stefanheissenberg.de `<html>` says `lang="en"` and the two German legal pages say `lang="de"` on their `<main>`, so the banner is English there and German on `/datenschutz` and `/impressum`. A plain `<script>` is right here, although the linter may prefer `next/script`: the consent defaults, the banner's first message to Google's tags that nothing is allowed yet, have to be set before any other script runs.
+Keep your own `lang`: the banner speaks the language the page declares for its content, as far as `languages` names it, and a visitor can switch. On stefanheissenberg.de `<html>` says `lang="en"` and the two German legal pages say `lang="de"` on their `<main>`, so the banner is English there and German on `/datenschutz` and `/impressum`. A plain `<script>` is right here, although the linter may prefer `next/script`: the consent defaults, the banner's first message to Google's tags that nothing is allowed yet, have to be set before any other script runs.
 
 **Copy the script** into `public/` before every build, so that an update of the package reaches the site. In `package.json`:
 

@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Locator } from 'playwright';
-import type { FindingsFile, Lang, Observation, Register } from '../../src/contract.js';
+import type { FindingsFile, Observation, Register } from '../../src/contract.js';
 import { EXIT } from '../../src/contract.js';
 import { contentProblems, statusProblems } from '../helpers/launch-checks.js';
 import {
@@ -45,6 +45,7 @@ import {
   withoutSlash,
   type RunResult,
   type Visitor,
+  type Lang,
 } from './kit.js';
 
 const WAIT = 15_000;

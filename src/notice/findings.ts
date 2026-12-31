@@ -1,3 +1,4 @@
+import { BUILT_IN, languageName, type Words } from '../languages.js';
 import type { Credit, Finding, Lang, LegalPage, Observation, Register } from '../contract.js';
 import { SEVERITY } from '../register/diff.js';
 import { code, vendorLabel } from '../register/entries.js';
@@ -5,12 +6,11 @@ import { noticeFingerprint, type NoticeFile } from './table.js';
 
 const plain = (text: string) => text.toLowerCase().replace(/\s+/g, ' ');
 const NAME = { privacy: 'privacy page', imprint: 'imprint' } as const;
-const LANGUAGE = { de: 'German', en: 'English' } as const;
 
-const label = ({ what, lang }: LegalPage) => `${lang ? `${LANGUAGE[lang]} ` : ''}${NAME[what]}`;
+const label = ({ what, lang }: LegalPage) => `${lang ? `${languageName(lang)} ` : ''}${NAME[what]}`;
 
 /** Has the privacy notice fallen behind the register, in any of its languages? */
-export function noticeFindings(observation: Observation, register: Register, languages: Lang[], written: NoticeFile | null, credit: Credit | null = null): { findings: Finding[]; blindSpots: string[] } {
+export function noticeFindings(observation: Observation, register: Register, languages: Lang[], written: NoticeFile | null, credit: Credit | null = null, words: Words = BUILT_IN): { findings: Finding[]; blindSpots: string[] } {
   const findings: Finding[] = [];
   const blindSpots: string[] = [];
   const add = (message: string, details: Finding['details']) => findings.push({ kind: 'NOTICE', severity: SEVERITY.NOTICE, message, details });
@@ -50,8 +50,8 @@ export function noticeFindings(observation: Observation, register: Register, lan
     }
   }
 
-  if (written && written.builtFrom !== noticeFingerprint(register, languages, credit)) {
-    const rowsAsWritten = written.builtFrom === noticeFingerprint(register, languages, written.credit ? (written.credit.url ? { url: written.credit.url } : true) : null);
+  if (written && written.builtFrom !== noticeFingerprint(register, languages, credit, words)) {
+    const rowsAsWritten = written.builtFrom === noticeFingerprint(register, languages, written.credit ? (written.credit.url ? { url: written.credit.url } : true) : null, words);
     add(rowsAsWritten ? 'The config\'s "notice.credit" has changed since the cookie table was written.' : 'The register has changed since the cookie table was written.', { reason: 'table-outdated' });
   }
   return { findings, blindSpots };

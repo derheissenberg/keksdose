@@ -24,8 +24,8 @@ A search on 2026-12-21 found no other open-source tool that keeps such a registe
 |---|---|---|
 | Find | `scan` | Visits your pages once for every answer a visitor can give to the banner. Writes down cookies, local and session storage, IndexedDB and caches, and who wrote each item |
 | Sort | `init`, `update` | Looks every name up in the Open Cookie Database (2,302 entries) and in your own files. What nobody knows stays unknown until a person decides |
-| Declare | `notice` | The cookie table for your privacy notice, in German and English |
-| Ask | `consent-config` | A small consent banner in German and English, with two identical buttons, settings and a way to withdraw. About 9 KB gzipped, no dependencies |
+| Declare | `notice` | The cookie table for your privacy notice, in every language of your site |
+| Ask | `consent-config` | A small consent banner in every language of your site, with two identical buttons, settings and a way to withdraw. About 9 KB gzipped, no dependencies |
 | Hold back | the banner; `gtm audit`, `gtm recipe` | The banner tells Google's tags what the visitor allowed (Consent Mode v2) and loads Tag Manager only after consent. The two commands check that every tag in your container waits for its consent, and write a checklist |
 | Remember | the banner | One first-party cookie without an id. Visitors are asked again when a vendor is new in a category, leaves it or moves to another one |
 | Watch | `run` | Every day: a pull request as long as the report has a finding, silence when it has none |
@@ -54,7 +54,7 @@ Today it fits a site like mine. This is what has been run and what has not:
 | Framework | The only guide is for Next.js with the App Router. The banner itself is one script and two lines in the `<head>`, and the tests run it on plain HTML pages, but nobody has installed it on another framework yet |
 | Tag Manager | It is built for a site that loads its tags through Google Tag Manager. Without one the banner still asks and remembers, and your own scripts have to wait for the answer themselves. [docs/contracts.md](docs/contracts.md) lists what a page can rely on for that |
 | A site with nothing to ask | A site that stores only necessary things gets no banner: only the cookie table, the legal links and the daily check. My second site is of this kind |
-| Languages | The banner and the cookie table speak German and English and nothing else. The German texts say "Sie" |
+| Languages | German and English come with the package. For another language you fill in one file, see [docs/languages.md](docs/languages.md). A missing translation is a finding. The German texts say "Sie" |
 | The daily check | It is a workflow for GitHub Actions in a repository that installs with npm. Anywhere else you run `npx keksdose run` on your own schedule and act on its exit code |
 | Node | Built and tested on Node 24. `package.json` allows 22 and newer, but nobody has run it on 22 |
 
@@ -126,6 +126,7 @@ Not proven yet:
 | [docs/integrate-with-an-agent.md](docs/integrate-with-an-agent.md) | The same with a coding agent, and the ready prompt |
 | [docs/add-a-site.md](docs/add-a-site.md) | What a second site needs |
 | [docs/updates.md](docs/updates.md) | How a site gets a new version, and why every change has its own |
+| [docs/languages.md](docs/languages.md) | One more language for the banner and the cookie table |
 | [docs/contracts.md](docs/contracts.md) | Commands, files, findings, and what the banner promises to a page |
 | [docs/banner-checklist.md](docs/banner-checklist.md) | The rules behind the banner, each with its source |
 | [docs/acceptance.md](docs/acceptance.md) | The tests that define "done" |

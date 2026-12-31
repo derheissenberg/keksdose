@@ -45,7 +45,7 @@ function pathOf(address: string): string | null {
 const isDialog = (element: Element | undefined): element is HTMLDialogElement => typeof HTMLDialogElement === 'function' && element instanceof HTMLDialogElement;
 
 /** Every address behind a setting that can hold one per language. */
-const everyUrl = (value: LocalUrl | undefined): string[] => (typeof value === 'object' ? Object.values(value) : value ? [value] : []);
+const everyUrl = (value: LocalUrl | undefined): string[] => (typeof value === 'object' ? (Object.values(value) as string[]) : value ? [value] : []);
 
 /** What the settings show when they are drawn again in the other language. */
 interface Redraw {
@@ -100,9 +100,8 @@ export class Dialogs {
    */
   private get lang(): Lang {
     const declared = document.querySelector('main')?.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang;
-    const wanted = this.chosen ?? langOf(declared);
-    const offered = this.config.languages;
-    return offered?.length && !offered.includes(wanted) ? offered[0]! : wanted;
+    const { languages } = this.config;
+    return this.chosen ?? langOf(declared, languages?.length ? languages : undefined);
   }
 
   /**
@@ -196,7 +195,9 @@ export class Dialogs {
   }
 
   private t(key: TextKey, n?: number): string {
-    return (this.config.texts?.[this.lang]?.[key] ?? TEXTS[this.lang][key]).replace('{n}', String(n));
+    const { lang } = this;
+    // The last one is for a config written by hand. The generated one never offers a language with a gap.
+    return (this.config.texts?.[lang]?.[key] ?? (TEXTS[lang] ?? TEXTS.en)[key]).replace('{n}', String(n));
   }
 
   private attach(): void {
@@ -243,18 +244,20 @@ export class Dialogs {
   }
 
   /** "English" on a German banner, "Deutsch" on an English one. Nothing is stored for it: that would need a choice first. */
-  private languageSwitch(redraw: () => void): Child {
-    const other = this.config.languages?.find((lang) => lang !== this.lang);
-    if (!other) return false;
-    const button = h('button', { type: 'button', class: 'link', lang: other, 'data-keksdose': 'language' }, TEXTS[other].language);
-    button.onclick = (event) => {
-      if (this.echo(event)) return;
-      this.chosen = other;
-      this.host.lang = other;
-      redraw();
-      this.root.querySelector<HTMLElement>('[data-keksdose=language]')?.focus();
-    };
-    return button;
+  private languageSwitch(redraw: () => void): Child[] {
+    return (this.config.languages ?? [])
+      .filter((lang) => lang !== this.lang)
+      .map((other) => {
+        const button = h('button', { type: 'button', class: 'link', lang: other, 'data-keksdose': 'language' }, (TEXTS[other] ?? this.config.texts?.[other])?.language ?? other);
+        button.onclick = (event) => {
+          if (this.echo(event)) return;
+          this.chosen = other;
+          this.host.lang = other;
+          redraw();
+          this.root.querySelector<HTMLElement>('[data-keksdose=language]')?.focus();
+        };
+        return button;
+      });
   }
 
   /**
@@ -329,7 +332,7 @@ export class Dialogs {
       h(
         'div',
         { class: 'text' },
-        h('div', { class: 'top' }, title, language),
+        h('div', { class: 'top' }, title, ...language),
         h('p', {}, this.t('intro')),
         h(
           'ul',
@@ -369,7 +372,7 @@ export class Dialogs {
     if (this.banner) return;
     this.attach();
     this.host.lang = this.lang;
-    const purposes = [...new Set(this.config.items.map(({ purpose }) => purpose?.[this.lang] ?? purpose?.en ?? purpose?.de).filter((text) => !!text))];
+    const purposes = [...new Set(this.config.items.map(({ purpose }) => purpose?.[this.lang]).filter((text) => !!text))];
     const close = h('button', { type: 'button', class: 'answer', 'data-keksdose': 'close-info' }, this.t('infoClose'));
     close.onclick = () => this.closeInfo();
     this.banner = h(
@@ -471,7 +474,7 @@ export class Dialogs {
               'ul',
               {},
               ...items.map((item) => {
-                const text = (value?: Partial<Record<Lang, string>>) => value?.[this.lang] ?? value?.en ?? value?.de;
+                const text = (value?: Partial<Record<Lang, string>>) => value?.[this.lang];
                 const facts = [item.vendor, item.domain, text(item.lifetime)].filter(Boolean).join(' · ');
                 const purpose = text(item.purpose);
                 return h('li', {}, h('code', {}, item.pattern), !!facts && ` ${facts}`, !!purpose && h('small', {}, h('br', {}), purpose));
@@ -485,7 +488,7 @@ export class Dialogs {
     const dialog = h(
       'dialog',
       { 'data-keksdose': 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'title', class: swap ? 'card' : 'card enter' },
-      h('div', { class: 'head' }, title, language, close),
+      h('div', { class: 'head' }, title, ...language, close),
       h('div', { class: 'text' }, h('p', {}, note, note && ' ', this.t('withdraw'), ' ', this.link('privacy'), !!this.config.privacyUrl && !!this.config.imprintUrl && ' · ', this.link('imprint')), row('necessary'), ...this.offered.map(row)),
       this.answers(save),
       this.credit(),

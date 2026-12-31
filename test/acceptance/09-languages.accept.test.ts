@@ -4,7 +4,7 @@ import type { ConsentConfig, FindingsFile } from '../../src/contract.js';
 import { EXIT } from '../../src/contract.js';
 import { confirmAll, fixture, must, workdir, type Workdir } from '../helpers/kit.js';
 
-describe('L · a third language', () => {
+describe('L · a language the package does not bring', () => {
   let w: Workdir;
   const missing = () => {
     w.run('diff');
@@ -13,7 +13,7 @@ describe('L · a third language', () => {
 
   beforeAll(async () => {
     await fixture.reset();
-    w = workdir('languages', 'leaky', { languages: ['de', 'en', 'fr'], consent: { adapter: 'none' }, crawl: { sitemap: true, follow: false, maxPages: 2 } });
+    w = workdir('languages', 'leaky', { languages: ['en', 'fr'], consent: { adapter: 'none' }, crawl: { sitemap: true, follow: false, maxPages: 2 } });
     must(w.run('scan'));
     must(w.run('init'));
     confirmAll(w);
@@ -22,10 +22,10 @@ describe('L · a third language', () => {
   it('L1 without its texts it is a finding, and neither the table nor the banner pretends to speak it', () => {
     expect(missing().map((f) => f.details!.lang)).toContain('fr');
     must(w.run('notice', '--write'));
-    expect([w.has('notice.de.md'), w.has('notice.en.md'), w.has('notice.fr.md')]).toEqual([true, true, false]);
+    expect([w.has('notice.en.md'), w.has('notice.fr.md')]).toEqual([true, false]);
     const config = must(w.run('consent-config'));
     expect(config.stderr).toMatch(/French/);
-    expect(w.read<ConsentConfig>('consent-config.json').languages).toEqual(['de', 'en']);
+    expect(w.read<ConsentConfig>('consent-config.json').languages).toEqual(['en']);
     const print = w.run('notice', '--lang', 'fr');
     expect(print.code).toBe(EXIT.usage);
     expect(print.stderr).toMatch(/keksdose language fr/);
@@ -42,7 +42,7 @@ describe('L · a third language', () => {
 
     must(w.run('notice', '--write'));
     must(w.run('consent-config'));
-    expect(w.read<ConsentConfig>('consent-config.json').languages).toEqual(['de', 'en', 'fr']);
+    expect(w.read<ConsentConfig>('consent-config.json').languages).toEqual(['en', 'fr']);
     expect(w.text('notice.fr.md')).not.toContain('Remembers the language.');
     const open = missing();
     expect(open.map((f) => f.details!.lang)).toEqual(['fr']);

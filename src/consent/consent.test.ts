@@ -32,7 +32,7 @@ const browserType = { chromium, firefox, webkit }[(process.env.KEKSDOSE_BROWSER 
 
 beforeAll(async () => {
   const entry = path.join(path.dirname(fileURLToPath(import.meta.url)), 'index.ts');
-  const [bundle, launched] = await Promise.all([build({ entryPoints: [entry], bundle: true, format: 'iife', target: 'es2019', write: false }), browserType.launch()]);
+  const [bundle, launched] = await Promise.all([build({ entryPoints: [entry], bundle: true, format: 'iife', target: 'es2019', define: { KEKSDOSE_VERSION: '"test"' }, write: false }), browserType.launch()]);
   script = bundle.outputFiles[0]!.text;
   browser = launched;
 }, 60_000);

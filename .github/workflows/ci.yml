@@ -15,10 +15,17 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version check compares with the commit before
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      # A pull request is checked out merged, so HEAD^1 is the branch it goes into. A push can hold several commits.
+      - name: Every change to the package has its own version
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+        run: node scripts/check-version.mjs "$BASE"
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run typecheck

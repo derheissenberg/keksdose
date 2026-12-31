@@ -71,6 +71,7 @@ Journeys run once in every state. On a first visit the banner's dialog covers th
 | Every host the pages contacted | With the consent states in which it was contacted, and whether it is the site itself or a third party |
 | The pages | The status of each one, and where it ended when it redirected |
 | The privacy notice and the imprint | Whether they answer, the text of the notice, and whether the banner locks them on a first visit |
+| The consent script | Which version the Keksdose script on the start page says it is |
 | Blind spots | What this scan could not see, in plain words. This list is never empty |
 
 It never writes down a value, because the content of a cookie can identify a person and the register only needs the name. For the same reason the address of a script is kept without its query string. A name with a changing part, such as `_ga_ABC123`, is filed under its pattern `_ga_*` when the cookie database knows it that way.
@@ -102,7 +103,7 @@ A page counts as loaded only when it loaded in every consent state. An unhealthy
 | `UNCONFIRMED` | The tool proposes an item as necessary, and no person has confirmed that yet |
 | `CHANGED` | Something measured differs from the register: the lifetime, whether the item belongs to your site or to another one (first or third party), or which script or server writes it |
 | `GONE` | A registered item was missing in several healthy scans in a row. How many is `goneAfter` in the config, and the default is three |
-| `NOTICE` | The privacy notice or the banner has fallen behind the register: a vendor is not named, a legal page is missing or locked, the cookie table or the banner's config is outdated |
+| `NOTICE` | The privacy notice or the banner has fallen behind the register: a vendor is not named, a legal page is missing or locked, the cookie table or the banner's config is outdated, or the site runs a consent script of another version than the tool |
 
 When you name your Tag Manager container, its audit can add `MISMATCH`, `UNKNOWN_TAG` and `COVERAGE`. The exact rules for every finding are in [contracts.md](contracts.md).
 

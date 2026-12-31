@@ -4,7 +4,7 @@
 
 Keksdose is a bot that crawls your website every day. Afterwards it compares what it found with your cookie register, the file in your repository that lists everything your site stores on a visitor's device, and proposes an update when something changed. Then it writes a report, in case the consent banner, Google Tag Manager or the privacy notice need a change. You decide what gets merged.
 
-I built it for my own websites. It has been running on [stefanheissenberg.de](https://www.stefanheissenberg.de) since 2026-12-28. A second site of mine, www.handfrai.com, is prepared and not released yet. This is version 0.1, and there is no promise of support.
+I built it for my own websites. It has been running on [stefanheissenberg.de](https://www.stefanheissenberg.de) since 2026-12-28. A second site of mine, www.handfrai.com, is prepared and not released yet. This is an early version, and there is no promise of support.
 
 ![The consent banner that comes with Keksdose, in English: one category, two identical buttons, and below them the optional line "Powered by Keksdose"](docs/preview/label-light.png)
 
@@ -62,7 +62,7 @@ Today it fits a site like mine. This is what has been run and what has not:
 
 Scan only a site that is yours, or whose owner said yes. The steps stand in the order in which things happen. The code for each one, with a Next.js site as the example, is in **[docs/integrate-nextjs.md](docs/integrate-nextjs.md)**. Its first lines say which of its sections belongs to which step.
 
-1. **Install it** as a development dependency of your site. The package is not on npm yet, so you pack it yourself. In a clone of this repository run `npm ci` once, because packing builds the tool first. Create a folder `vendor` in your site, then run `npm pack --pack-destination <your site>/vendor` in the clone. In your site, run `npm install --save-dev ./vendor/keksdose-0.1.0.tgz` and `npx playwright install chromium`.
+1. **Install it** as a development dependency of your site. The package is not on npm yet, so you pack it yourself. In a clone of this repository run `npm ci` once, because packing builds the tool first. Create a folder `vendor` in your site, then run `npm pack --pack-destination <your site>/vendor` in the clone. In your site, run `npm install --save-dev ./vendor/keksdose-<version>.tgz`, with the version in the name of the file, and `npx playwright install chromium`.
 2. **Scan your site as it is.** Write a `keksdose.config.json` in the root of your site, like the one below. Then run `npx keksdose scan` and `npx keksdose init`. Now you have the register in `.keksdose/register.json`, and every entry in it is a proposal.
 3. **Read the register and confirm it.** Every entry has a `category` and a `status`. The category is `necessary`, `functional`, `analytics` or `marketing`, or `unclassified` when the cookie database does not know the name. The status is `proposed` until you set it to `confirmed`. What the four mean stands below the steps. Correct the category where it is wrong, write the vendor and the purpose where they are missing, and confirm. When you cannot judge an entry, leave it `unclassified`: it then counts as needing consent, stays out of the banner, and every report names it until you decide. This is your statement about your site, so the tool never makes it for you. The demo shop shows [one entry before and after](examples/demo-shop/README.md#confirming-an-entry).
 4. **Generate what the site needs.** Name your privacy notice and your imprint in the config and switch `consent.adapter` to `"keksdose"`. Then run `npx keksdose consent-config` for the banner and `npx keksdose notice --write` for the cookie table.
@@ -91,7 +91,7 @@ The config for step 2. `languages` are the languages of your site; without the l
 
 **The way back.** The release is one merge, so the way back is to revert that merge. For my site the revert was tried on a copy of its repository, and it went through without a conflict.
 
-**Updating.** As long as the package is not on npm, an update is a new file: pull this repository, pack again, replace the file in `vendor` and install it. [CHANGELOG.md](CHANGELOG.md) says what changed, security fixes included.
+**Updating.** As long as the package is not on npm, an update is a new file with a new name: pull this repository, pack again, install the new file by its name and delete the old one. Never pack over a file of the same name, because npm and pnpm can go on using the old content without a word. The steps are in [docs/updates.md](docs/updates.md), and [CHANGELOG.md](CHANGELOG.md) says what changed, security fixes included.
 
 ## Set it up with a prompt
 
@@ -125,6 +125,7 @@ Not proven yet:
 | [docs/integrate-nextjs.md](docs/integrate-nextjs.md) | Every setup step with its code |
 | [docs/integrate-with-an-agent.md](docs/integrate-with-an-agent.md) | The same with a coding agent, and the ready prompt |
 | [docs/add-a-site.md](docs/add-a-site.md) | What a second site needs |
+| [docs/updates.md](docs/updates.md) | How a site gets a new version, and why every change has its own |
 | [docs/contracts.md](docs/contracts.md) | Commands, files, findings, and what the banner promises to a page |
 | [docs/banner-checklist.md](docs/banner-checklist.md) | The rules behind the banner, each with its source |
 | [docs/acceptance.md](docs/acceptance.md) | The tests that define "done" |

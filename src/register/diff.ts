@@ -179,5 +179,23 @@ export function tagManagerFindings(observation: Observation, tagManagerHost: str
   return [{ kind: 'LEAK', severity: SEVERITY.LEAK, message: `Tag Manager was loaded from ${tagManagerHost} ${stateList(states)}. The config says it loads after consent.`, details: { states, host: tagManagerHost } }];
 }
 
+/**
+ * The script in the page and the tool come from one package. Two versions mean that the site was built
+ * from an old copy: a host that installs from its cache, or a copied file nobody made new.
+ */
+export function scriptFindings({ consentScript, tool }: Observation): Finding[] {
+  if (!consentScript || consentScript.version === tool.version) return [];
+  const live = consentScript.version;
+  const says = live === null ? 'does not say its version, so it is older than 0.2.0' : `is version ${code(live)}`;
+  return [
+    {
+      kind: 'NOTICE',
+      severity: 'high',
+      message: `The consent script on the start page ${says}. The installed tool is version ${code(tool.version)}. Install the package again, copy the script from it, clear the build cache of your host and deploy.`,
+      details: { reason: 'script-outdated', live, tool: tool.version },
+    },
+  ];
+}
+
 const unclassified = (item: ObservedItem | RegisterItem) =>
   `Nobody knows what ${label(item).replace('The', 'the')} is for${item.setBy.host ? `. It was written by ${item.setBy.host}` : ''}. It counts as needing consent until a person decides.`;

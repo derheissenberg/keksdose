@@ -8,7 +8,7 @@ Written on 2026-12-21, before any code, by a different session than the one that
 
 | Level | Command | Means |
 |---|---|---|
-| 1 | `npm run check` | Type check, unit tests, and all acceptance tests against the fixture site (57 in build session 01, 66 since 2026-12-27). **The finish line of the build session** |
+| 1 | `npm run check` | Type check, unit tests, and all acceptance tests against the fixture site (57 in build session 01, 66 since 2026-12-27, 68 since 2026-12-31). **The finish line of the build session** |
 | 2 | workshop only | An early read-only test run against my own site. It no longer fits the site and is not part of the public repository |
 | 3 | `npm run launch:test`, `npm run launch:daily` (since 2026-12-27; before that by hand) | The five points of the finish line, on the live site: suites K, V, L and D below. With `LAUNCH_TARGET` the same tests run against a local build first |
 
@@ -45,7 +45,7 @@ In `test/launch/`, written on 2026-12-27 before the launch, one profile per site
 
 What it stores, on which host and in which consent state, is in `fixtures/site/expected.json`. The items cover every way of storing something: a response header (HttpOnly), a first-party script, a third-party script that writes a first-party cookie, a third-party cookie from a pixel, a third-party cookie from a frame, `localStorage`, `sessionStorage`, IndexedDB, a cookie behind a click, a cookie on a page only the sitemap knows, a name with a variable part, a two-year cookie the browser caps at 400 days, and one cookie nobody knows.
 
-The tests change the site through `http://127.0.0.1:4810/__fixture/set`: drop an item, add a new cookie, shorten a lifetime, take the site down, raise the consent version, turn the banner into a bar.
+The tests change the site through `http://127.0.0.1:4810/__fixture/set`: drop an item, add a new cookie, shorten a lifetime, take the site down, raise the consent version, let the consent script say another version, turn the banner into a bar.
 
 ## The suites
 
@@ -56,8 +56,8 @@ The tests change the site through `http://127.0.0.1:4810/__fixture/set`: drop an
 | R register | `03-register` | R1 to R9 | `init` classifies. The first diff reports every leak, the unknown item and what a person must confirm. The report never says "compliant". New, gone after three scans, changed. `run` never writes the register. An unhealthy scan changes nothing. Two runs agree |
 | G tag manager | `04-gtm` | G1 to G6 | A correct container passes. Tags without a consent requirement are named with the types they need. An unplaceable tag is surfaced. The recipe is importable and has a checklist. Coverage gaps. Audit findings join the diff |
 | N notice | `05-notice` | N1 to N5 | The table in German and as data in English. The unknown item is listed. A vendor missing on the privacy page is reported. An outdated table is reported until it is written again |
-| B banner | `06-consent` | B1 to B14 | Two real buttons of equal weight. Nothing stored and nobody contacted before a choice, and the page behind the dialog cannot be used until there is one. The privacy notice and the imprint are never locked. As a bar it locks nothing. Reject, accept, settings, withdraw (the page then loads again, without the tag manager), ask again on a new version. Order on the dataLayer: defaults, update, then the tag manager. Keyboard stays in the dialog, screen-reader name, Escape is no answer however often it is pressed. German and English. One file under 10 KB that talks to nobody else |
-| E end to end | `07-gated` | E1 to E11 | The scanner clicks the real banner through six consent states and each stores exactly what it should. The consent config comes from the register. With a confirmed register the daily run is silent, and it speaks up the day the site changes. A copy of the site under another name, scanned with `--target`, fits the same register (E8). A privacy notice that moved to an address the banner locks is reported (E9). A linked legal page that answers 404 is reported although the scan stays healthy (E10). A journey whose start page is missing fails the scan, also where the 404 page carries the banner (E11) |
+| B banner | `06-consent` | B1 to B15 | Two real buttons of equal weight. Nothing stored and nobody contacted before a choice, and the page behind the dialog cannot be used until there is one. The privacy notice and the imprint are never locked. As a bar it locks nothing. Reject, accept, settings, withdraw (the page then loads again, without the tag manager), ask again on a new version. Order on the dataLayer: defaults, update, then the tag manager. Keyboard stays in the dialog, screen-reader name, Escape is no answer however often it is pressed. German and English. One file under 10 KB that talks to nobody else. It says its version (B15) |
+| E end to end | `07-gated` | E1 to E12 | The scanner clicks the real banner through six consent states and each stores exactly what it should. The consent config comes from the register. With a confirmed register the daily run is silent, and it speaks up the day the site changes. A copy of the site under another name, scanned with `--target`, fits the same register (E8). A privacy notice that moved to an address the banner locks is reported (E9). A linked legal page that answers 404 is reported although the scan stays healthy (E10). A journey whose start page is missing fails the scan, also where the 404 page carries the banner (E11). A consent script of another version than the tool is reported (E12) |
 
 ## Other browsers
 

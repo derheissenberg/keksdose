@@ -2,8 +2,10 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
-## Unreleased
+## 0.2.0
 
+- Every change to the package has its own version from now on, and CI checks it. The version stayed at 0.1.0 while the card below was added, so an archive named `keksdose-0.1.0.tgz` can have two contents. Install this one by its new name. [docs/updates.md](docs/updates.md) says why, and how a site updates.
+- The consent script says its version: `window.keksdose.version`. `scan` writes it into the observation, and `diff` reports a script of another version than the installed tool (`NOTICE`, reason `script-outdated`).
 - `consent.inform`: a site that asks nothing can say so. On the first visit a card tells what is stored and why, with one button that closes it. It has no "accept" and no "reject", because neither would change anything. It locks nothing, sets no cookie and is never taken for consent. As soon as an entry of the register needs an answer, the banner asks instead.
 - The banner follows a page that changes `<html lang>` without loading or moving to another address.
 

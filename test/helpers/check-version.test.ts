@@ -52,13 +52,13 @@ describe('check-version', () => {
   it('refuses a dependency change in package.json under the old version', () => {
     put('package.json', JSON.stringify({ ...JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf8')), dependencies: { other: '1.0.0' } }));
     commit();
-    expect(check().code).toBe(1);
+    expect(check()).toMatchObject({ code: 1, text: expect.stringContaining('needs its own version') });
   });
 
   it('refuses a file that left the package under the old version', () => {
     git('rm', '-q', 'src/cli.ts');
     commit();
-    expect(check().code).toBe(1);
+    expect(check()).toMatchObject({ code: 1, text: expect.stringContaining('needs its own version') });
   });
 
   it('accepts the change with a higher version, compared as numbers', () => {
@@ -74,7 +74,7 @@ describe('check-version', () => {
     put('src/cli.ts', 'two');
     version('0.0.9');
     commit();
-    expect(check().code).toBe(1);
+    expect(check()).toMatchObject({ code: 1, text: expect.stringContaining('needs its own version') });
   });
 
   it('asks for no version when nothing in the package changed: tests, documents, workflows', () => {
@@ -94,7 +94,7 @@ describe('check-version', () => {
   });
 
   it('never passes when it cannot compare', () => {
-    expect(check('0000000000000000000000000000000000000000')).toMatchObject({ code: 2 });
-    expect(check('no-such-branch')).toMatchObject({ code: 2 });
+    expect(check('0000000000000000000000000000000000000000')).toMatchObject({ code: 2, text: expect.stringContaining('nothing can be compared') });
+    expect(check('no-such-branch')).toMatchObject({ code: 2, text: expect.stringContaining('nothing can be compared') });
   });
 });

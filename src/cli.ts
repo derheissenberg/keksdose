@@ -15,7 +15,7 @@ import { checklist, recipeFile } from './gtm/recipe.js';
 import { loadKnowledge } from './knowledge/index.js';
 import { noticeFindings } from './notice/findings.js';
 import { noticeFile, noticeHtml, noticeMarkdown, noticeRows, type NoticeFile } from './notice/table.js';
-import { SEVERITY, diffItems, nextState, sortFindings, tagManagerFindings } from './register/diff.js';
+import { SEVERITY, diffItems, nextState, scriptFindings, sortFindings, tagManagerFindings } from './register/diff.js';
 import { GITIGNORE, checkRegister, initRegister } from './register/init.js';
 import { vendorLabel } from './register/entries.js';
 import { renderReport } from './register/report.js';
@@ -155,6 +155,7 @@ async function runDiff(settings: Settings): Promise<number> {
         details: { reason: 'banner-outdated' },
       });
     }
+    file.findings.push(...scriptFindings(observation));
     if (settings.gtm.export || settings.gtm.containerId) {
       try {
         const known = loadTagKnowledge();

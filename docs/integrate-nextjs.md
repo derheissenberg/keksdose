@@ -23,22 +23,22 @@ npm pack --pack-destination /path/to/your-site/vendor
 Then, **in the folder of your site**:
 
 ```bash
-npm install --save-dev ./vendor/keksdose-0.1.0.tgz
+npm install --save-dev ./vendor/keksdose-<version>.tgz
 ```
 
 ```bash
 npx playwright install chromium
 ```
 
-Commit the `vendor` folder with the archive, so that the daily run on GitHub can install it too. Once Keksdose is on npm, this whole step is `npm install --save-dev keksdose`.
+`<version>` is the one in the name of the file. Commit the `vendor` folder with the archive, so that the daily run on GitHub can install it too. Once Keksdose is on npm, this whole step is `npm install --save-dev keksdose`.
 
 **pnpm, in a workspace.** Put `vendor` into the folder of the app, and run in that folder:
 
 ```bash
-pnpm add -D ./vendor/keksdose-0.1.0.tgz --filter <the app's package name>
+pnpm add -D ./vendor/keksdose-<version>.tgz --filter <the app's package name>
 ```
 
-`package.json` then says `"keksdose": "file:vendor/keksdose-0.1.0.tgz"`, and `pnpm-lock.yaml` holds the archive's checksum: after a new pack, install again, or `pnpm install --frozen-lockfile` refuses. `keksdose.config.json` and `.keksdose/` live in the app's folder too, and every command is `pnpm exec keksdose …` there.
+`package.json` then says `"keksdose": "file:vendor/keksdose-<version>.tgz"`, and `pnpm-lock.yaml` holds the archive's checksum. An update is a new file with a new name, installed by that name. Under an old name `pnpm install --frozen-lockfile` either refuses or, when `node_modules` is still there, keeps the old content without a word: [updates.md](updates.md). `keksdose.config.json` and `.keksdose/` live in the app's folder too, and every command is `pnpm exec keksdose …` there.
 
 **With a coding agent.** An agent can carry out sections 1 to 5 and section 7 of this guide. What stays with you, the register and Tag Manager among it, is listed in [integrate-with-an-agent.md](integrate-with-an-agent.md), with a prompt to start from.
 

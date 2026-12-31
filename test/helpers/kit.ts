@@ -125,9 +125,10 @@ export const fixture = {
    * version: the consent config's version on the gated site ·
    * layout: how the gated site's banner shows; without it the script's default decides ·
    * moved: the gated site's /privacy sends visitors to /legal/privacy, which its banner does not set free ·
-   * missing: paths of the gated site that answer 404, with its own page and the banner.
+   * missing: paths of the gated site that answer 404, with its own page and the banner ·
+   * script: the version the gated site's consent script says it is; "none" for one that says nothing.
    */
-  set(site: Site, flags: { drop?: string[]; extra?: boolean; down?: boolean; lang?: 'short' | 'long'; version?: string; layout?: 'dialog' | 'bar'; moved?: boolean; missing?: string[] }) {
+  set(site: Site, flags: { drop?: string[]; extra?: boolean; down?: boolean; lang?: 'short' | 'long'; version?: string; layout?: 'dialog' | 'bar'; moved?: boolean; missing?: string[]; script?: string }) {
     const q = new URLSearchParams({ site });
     if (flags.drop) q.set('drop', flags.drop.join(','));
     if (flags.extra !== undefined) q.set('extra', flags.extra ? '1' : '0');
@@ -137,6 +138,7 @@ export const fixture = {
     if (flags.layout) q.set('layout', flags.layout);
     if (flags.moved !== undefined) q.set('moved', flags.moved ? '1' : '0');
     if (flags.missing) q.set('missing', flags.missing.join(','));
+    if (flags.script) q.set('script', flags.script);
     return control(`/set?${q}`);
   },
   /** Requests the third-party hosts have received: `{ host, path, site }[]`. */

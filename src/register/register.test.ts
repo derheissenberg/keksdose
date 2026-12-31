@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { FindingsFile, ObservedItem, Observation, Register, StateFile } from '../contract.js';
 import { Knowledge } from '../knowledge/index.js';
-import { diffItems, nextState, tagManagerFindings } from './diff.js';
+import { diffItems, nextState, scriptFindings, tagManagerFindings } from './diff.js';
 import { initRegister } from './init.js';
 import { renderReport } from './report.js';
 import { updateRegister } from './update.js';
@@ -79,6 +79,17 @@ describe('diff', () => {
     expect(tagManagerFindings(seen, 'www.googletagmanager.com')).toMatchObject([{ kind: 'LEAK', details: { states: ['fresh'], host: 'www.googletagmanager.com' } }]);
     seen.hosts[0]!.states = ['accept-all'];
     expect(tagManagerFindings(seen, 'www.googletagmanager.com')).toEqual([]);
+  });
+
+  it('reports a consent script of another version than the tool, and nothing when they agree or there is none', () => {
+    const live = (version: string | null) => scriptFindings({ ...observe(), tool: { name: 'keksdose', version: '0.2.0', browser: '' }, consentScript: { version } });
+    expect(live('0.2.0')).toEqual([]);
+    expect(live('0.1.9')).toMatchObject([{ kind: 'NOTICE', severity: 'high', details: { reason: 'script-outdated', live: '0.1.9', tool: '0.2.0' } }]);
+    expect(live('0.1.9')[0]!.message).toMatch(/0\.1\.9.*0\.2\.0/);
+    expect(live(null)[0]!.message).toMatch(/does not say its version/);
+    // What a page says is a stranger's text: it cannot write a link or a heading into the report.
+    expect(live('[x](https://evil.example)\n# y')[0]!.message).not.toMatch(/\n|(?<!`)\[x\]/);
+    expect(scriptFindings(observe())).toEqual([]);
   });
 
   it('says whose a proposed necessary item is, and ranks one from another site higher', () => {

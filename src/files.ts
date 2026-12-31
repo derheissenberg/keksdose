@@ -48,6 +48,9 @@ export class DataFolder {
     if (!this.has(name)) throw new UsageError(`${name} is missing in ${this.dir}. ${hint}`);
     return readJson<T>(this.path(name), name);
   }
+  readText(name: string): string {
+    return readFileSync(this.path(name), 'utf8');
+  }
   write(name: string, value: unknown): void {
     writeJson(this.path(name), value);
   }

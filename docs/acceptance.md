@@ -8,7 +8,7 @@ Written on 2026-12-21, before any code, by a different session than the one that
 
 | Level | Command | Means |
 |---|---|---|
-| 1 | `npm run check` | Type check, unit tests, and all acceptance tests against the fixture site (57 in build session 01, 66 since 2026-12-27, 82 since 2026-12-31). **The finish line of the build session** |
+| 1 | `npm run check` | Type check, unit tests, and all acceptance tests against the fixture site (57 in build session 01, 66 since 2026-12-27, 85 since 2026-12-31). **The finish line of the build session** |
 | 2 | workshop only | An early read-only test run against my own site. It no longer fits the site and is not part of the public repository |
 | 3 | `npm run launch:test`, `npm run launch:daily` (since 2026-12-27; before that by hand) | The five points of the finish line, on the live site: suites K, V, L and D below. With `LAUNCH_TARGET` the same tests run against a local build first |
 
@@ -60,6 +60,7 @@ The tests change the site through `http://127.0.0.1:4810/__fixture/set`: drop an
 | E end to end | `07-gated` | E1 to E15 | The scanner clicks the real banner through six consent states and each stores exactly what it should. The consent config comes from the register. With a confirmed register the daily run is silent, and it speaks up the day the site changes. A copy of the site under another name, scanned with `--target`, fits the same register (E8). A privacy notice that moved to an address the banner locks is reported (E9). A linked legal page that answers 404 is reported although the scan stays healthy (E10). A journey whose start page is missing fails the scan, also where the 404 page carries the banner (E11). A consent script of another version than the tool is reported (E12). A tracking cookie the cookie data calls necessary is a leak and a question, and is shown to nobody as necessary (E13). The day a site that only informs has to ask, the report says so and names the pages to change (E14), also a file of somebody else in front of the consent script (E15) |
 | G before the go-live | `08-before-go-live` | G1 to G7 | `check` on a copy of the shop passes with other findings, fails for an item stored without consent, and never passes a build it cannot see. The script of the workflow's job is run as it stands in `action/keksdose.yml`, with a stand-in for `npx`. That job may only read |
 | L languages | `09-languages` | L1, L2 | A language the package does not bring is a finding until its file is filled in, and is then in the banner and the table. A missing purpose is a finding and is never shown in English |
+| P the pull request | `10-pull-request` | P1 to P3 | The step of the workflow runs as it is, against a git repository on this machine, with stand-ins for GitHub's command line and the installed package. A new analytics cookie on a shop with three languages: register, banner config, table and draft in every language in one pull request (P1), whose text starts with what is new and what to decide (P2). The next day it keeps what a person has decided there (P3) |
 
 ## Other browsers
 

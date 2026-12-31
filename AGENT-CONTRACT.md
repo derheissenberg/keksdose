@@ -22,7 +22,7 @@ It reads the findings file, the register, the knowledge base, the site's reposit
 
 ## What it hands over
 
-One pull request, on the branch the daily job uses, with the report first and its own proposals after it. Every proposed entry carries:
+One pull request, on the branch the daily job uses, with the text the daily job wrote first and its own proposals after it. Every proposed entry carries:
 
 - `classification.source: "agent"`
 - `classification.confidence` between 0 and 1. Below 0.7 the category stays `unclassified` and the idea goes into `notes`. The same holds for every item the agent takes for necessary: the proposal goes into `notes`, and only a person writes `necessary`

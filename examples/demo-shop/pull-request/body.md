@@ -1,16 +1,35 @@
-# Cookie report for gated.localhost:4840
+# Cookies on gated.localhost:4840: 1 new, 1 decision for you
 
-**Scan healthy.** Scan of 2026-12-31 08:17 UTC: 7 of 7 pages loaded, 13 stored items, 2 third-party hosts. Consent states: fresh, reject-all, accept-all, only:functional, only:analytics, only:marketing.
+## What is new
 
-**3 findings.**
+- `fx_new`, a cookie from an unknown vendor, written by `gated.localhost`. Not classified yet, so it counts as needing consent. **Today it is stored without asking.**
 
-## Questions for you
+## What this pull request changes
 
-Nobody has decided these yet. Until you do, they count as needing consent, are not in the banner, and stand under "unclassified" in the cookie table.
+- The register: 1 new entry.
+- The cookie table, in English and German.
+- The draft for the privacy notice, in English and German. What nobody knows is marked as open there. Your privacy page itself is not changed: copy what you need.
+
+## What you decide
 
 1. What is `fx_new` on gated.localhost for, and whose is it? It is written by gated.localhost, first seen on `/`.
 
-Write the answer into the register: `category`, `vendorName` and `purpose`, and then `status`: `confirmed`.
+Write the answer into `.keksdose/register.json` on this branch: correct `category`, `vendorName` and `purpose` where they are wrong, then set `status` to `confirmed`. The next daily run keeps it and writes the other files again.
+
+## What is left to do on the site
+
+- Hold back what stores this until a visitor has agreed, unless you decide above that it is necessary. The cookie `fx_new` on gated.localhost was stored on the first visit, before any choice and after "reject all" and when only functional was allowed and when only analytics was allowed and when only marketing was allowed. Nobody has classified it, so it counts as needing consent. Written by a script from gated.localhost.
+- The purpose or the lifetime is not written in German for one entry of the register: `_gcl_au`. Visitors read that it is not translated yet.
+
+Merging puts these files into the repository. It confirms nothing by itself, and visitors see a change only after the site is deployed.
+
+---
+
+# The report in detail
+
+**Scan healthy.** Scan of 2026-12-31 09:08 UTC: 7 of 7 pages loaded, 13 stored items, 2 third-party hosts. Consent states: fresh, reject-all, accept-all, only:functional, only:analytics, only:marketing.
+
+**3 findings.**
 
 ## Critical: stored without consent
 
@@ -30,11 +49,11 @@ What to do: Find out who writes the item and why, then set `vendorName`, `vendor
 
 ## To review
 
-### NEW
+### NOTICE
 
-- The cookie `fx_new` on gated.localhost is not in the register. Nobody has classified it, so it counts as needing consent.
+- The purpose or the lifetime is not written in German for one entry of the register: `_gcl_au`. Visitors read that it is not translated yet.
 
-What to do: Run `keksdose update` to add the item to the register as a proposal, then check the entry.
+What to do: Publish the privacy page or the imprint if it is missing, name the vendor on the privacy page (`.keksdose/privacy-draft.<language>.md` has a draft for it), correct the sentence that is no longer true, write the text that is missing in a language, or run `keksdose notice --write` and publish the new table. For the banner, run `keksdose consent-config` and deploy. A site that starts to ask needs the new config, the consent script in front of everything else, and a link to the settings on every page. An outdated consent script needs a new install and a new deploy.
 
 ## Pages
 
@@ -65,6 +84,7 @@ This scan did not cover:
 - Anything that only happens after an interaction, apart from the scripted ones (add-to-cart).
 - Anything a page stores later than a few seconds after it has loaded.
 - Other browsers, devices and countries. This was one headless Chromium on one machine.
+- The text of the privacy page: only common sentences such as "no cookies" or "only necessary cookies" were compared with what the site stores. Nobody judged the rest of the text.
 
 ---
 

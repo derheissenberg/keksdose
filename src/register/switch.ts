@@ -37,7 +37,7 @@ export function switchFindings(observation: Observation, register: Register, ada
   if (start && start.script !== 'missing' && !start.asks) {
     findings.push(
       notice(
-        `The banner has to change from a note to a question. The live site asks nobody, but this needs consent: ${names}. "keksdose consent-config" writes the question into the banner's config. It counts once the site is deployed with that config.`,
+        `The banner has to change from a note to a question. The live site asks nobody, but this needs consent: ${names}. The daily pull request, or "keksdose consent-config", writes the question into the banner's config. It counts once the site is deployed with that config.`,
         { reason: 'question-starts', items },
       ),
     );

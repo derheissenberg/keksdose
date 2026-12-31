@@ -28,7 +28,7 @@ A search on 2026-12-21 found no other open-source tool that keeps such a registe
 | Ask | `consent-config` | A small consent banner in every language of your site, with two identical buttons, settings and a way to withdraw. About 9 KB gzipped, no dependencies |
 | Hold back | the banner; `gtm audit`, `gtm recipe` | The banner tells Google's tags what the visitor allowed (Consent Mode v2) and loads Tag Manager only after consent. The two commands check that every tag in your container waits for its consent, and write a checklist |
 | Remember | the banner | One first-party cookie without an id. Visitors are asked again when a vendor is new in a category, leaves it or moves to another one |
-| Watch | `run` | Every day: a pull request as long as the report has a finding, silence when it has none |
+| Watch | `run`, `summary` | Every day: a pull request as long as the report has a finding, silence when it has none. Its text starts with what is new, from whom, what it changes and what you decide |
 
 The daily crawl also tests the banner and Tag Manager themselves. When one of them lets something through, the next report shows it as a `LEAK`, which means stored without the consent it needs.
 

@@ -1,8 +1,16 @@
 # Cookie report for gated.localhost:4840
 
-**Scan healthy.** Scan of 2026-12-28 17:36 UTC: 7 of 7 pages loaded, 13 stored items, 2 third-party hosts. Consent states: fresh, reject-all, accept-all, only:functional, only:analytics, only:marketing.
+**Scan healthy.** Scan of 2026-12-31 08:17 UTC: 7 of 7 pages loaded, 13 stored items, 2 third-party hosts. Consent states: fresh, reject-all, accept-all, only:functional, only:analytics, only:marketing.
 
 **3 findings.**
+
+## Questions for you
+
+Nobody has decided these yet. Until you do, they count as needing consent, are not in the banner, and stand under "unclassified" in the cookie table.
+
+1. What is `fx_new` on gated.localhost for, and whose is it? It is written by gated.localhost, first seen on `/`.
+
+Write the answer into the register: `category`, `vendorName` and `purpose`, and then `status`: `confirmed`.
 
 ## Critical: stored without consent
 
@@ -10,7 +18,7 @@
 
 - The cookie `fx_new` on gated.localhost was stored on the first visit, before any choice and after "reject all" and when only functional was allowed and when only analytics was allowed and when only marketing was allowed. Nobody has classified it, so it counts as needing consent. Written by a script from gated.localhost.
 
-What to do: Hold the script or tag that writes the item back until its category is granted. If the item is strictly necessary, a person sets its category to `necessary` in the register.
+What to do: Hold the script or tag that writes the item back until its category is granted. If the item is strictly necessary, a person sets its category to `necessary` and its status to `confirmed` in the register.
 
 ## High: has to be decided
 

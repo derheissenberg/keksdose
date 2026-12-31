@@ -1,7 +1,7 @@
 // The cookie table of the privacy notice, made from the register.
 import { createHash } from 'node:crypto';
 import type { Category, Credit, Lang, NoticeRow, Party, Register, RegisterItem, StorageKind } from '../contract.js';
-import { code, vendorLabel } from '../register/entries.js';
+import { categoryInForce, code, vendorLabel } from '../register/entries.js';
 
 const ORDER: Category[] = ['necessary', 'functional', 'analytics', 'marketing', 'unclassified'];
 
@@ -108,8 +108,8 @@ export function noticeRows(register: Register, lang: Lang): NoticeRow[] {
       id: entry.id,
       name: entry.pattern,
       kind: entry.kind,
-      category: entry.category,
-      categoryLabel: t.categories[entry.category],
+      category: categoryInForce(entry),
+      categoryLabel: t.categories[categoryInForce(entry)],
       vendorName: vendorLabel(entry),
       purpose: entry.purpose[lang] ?? entry.purpose.en ?? entry.purpose.de ?? t.unknownPurpose,
       lifetime: lifetimeText(entry, lang),

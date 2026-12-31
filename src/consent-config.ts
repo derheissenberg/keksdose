@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Category, ConsentConfig, Lang, Register, RegisterItem } from './contract.js';
 import type { Settings } from './config.js';
 import { noticeRows } from './notice/table.js';
-import { vendorLabel } from './register/entries.js';
+import { categoryInForce, vendorLabel } from './register/entries.js';
 
 const ASKED: Category[] = ['functional', 'analytics', 'marketing'];
 /** The script writes one of these two itself, so it belongs in the list before any scan has seen it. */
@@ -39,7 +39,7 @@ export function configVersion(entries: RegisterItem[]): string {
 
 export function makeConsentConfig(register: Register, settings: Pick<Settings, 'consent' | 'gtm' | 'noticeUrl' | 'languages'>): { config: ConsentConfig; unclassified: RegisterItem[] } {
   const active = register.items.filter((entry) => entry.status !== 'retired');
-  const known = active.filter((entry) => entry.category !== 'unclassified');
+  const known = active.filter((entry) => categoryInForce(entry) !== 'unclassified');
   const lifetimes = new Map<string, Partial<Record<Lang, string>>>();
   for (const lang of settings.languages) for (const row of noticeRows(register, lang)) lifetimes.set(row.id, { ...lifetimes.get(row.id), [lang]: row.lifetime });
 
@@ -78,5 +78,5 @@ export function makeConsentConfig(register: Register, settings: Pick<Settings, '
     ...(settings.consent.texts ? { texts: settings.consent.texts } : {}),
     ...(settings.consent.credit ? { credit: settings.consent.credit === true ? (true as const) : { url: settings.consent.credit.url } } : {}),
   };
-  return { config, unclassified: active.filter((entry) => entry.category === 'unclassified') };
+  return { config, unclassified: active.filter((entry) => categoryInForce(entry) === 'unclassified' && !isOwn(entry)) };
 }

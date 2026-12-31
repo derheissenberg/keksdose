@@ -2,7 +2,7 @@
 import type { Category, ConsentState, Finding, ObservedItem, Observation, Register, RegisterItem, StateFile } from '../contract.js';
 import type { Knowledge } from '../knowledge/index.js';
 import { partyOf, hostOf } from '../domains.js';
-import { KIND_NAME, code, entryFor, isSession, propose, vendorLabel, writerText } from './entries.js';
+import { KIND_NAME, awaitsNecessary, categoryInForce, code, entryFor, escapeText, isSession, propose, vendorLabel, writerText } from './entries.js';
 
 /** States in which nobody has agreed to anything. */
 const WITHOUT_CONSENT: ConsentState[] = ['fresh', 'reject-all'];
@@ -74,7 +74,9 @@ export function nextState(observation: Observation, register: Register, previous
 const label = (item: { kind: ObservedItem['kind']; pattern: string; domain: string }) => `The ${KIND_NAME[item.kind]} ${code(item.pattern)} on ${item.domain}`;
 
 const belongsTo = (category: Category, vendorName: string | null) =>
-  category === 'unclassified' ? 'Nobody has classified it, so it counts as needing consent' : `It belongs to ${vendorName ?? 'an unnamed vendor'} and is filed as ${category}`;
+  category === 'unclassified'
+    ? `${vendorName ? `It is said to belong to ${vendorName}. ` : ''}Nobody has classified it, so it counts as needing consent`
+    : `It belongs to ${vendorName ?? 'an unnamed vendor'} and is filed as ${category}`;
 
 const stateText = (state: ConsentState) =>
   state === 'fresh' ? 'on the first visit, before any choice' : state === 'reject-all' ? 'after "reject all"' : `when only ${state.slice('only:'.length)} was allowed`;
@@ -115,14 +117,19 @@ export function diffItems(observation: Observation, register: Register, state: S
   for (const item of observation.items) {
     const entry = entryFor(item, register.items);
     const known = entry ?? propose(item, knowledge, observation.startedAt);
-    const { category } = known;
+    const category = categoryInForce(known);
     const vendorName = vendorLabel(known);
     const target = entry ?? item;
 
     if (!entry) {
       const retired = register.items.some((old) => old.id === item.id);
-      found.push(finding('NEW', item.id, `${label(item)} ${retired ? 'is back. It was retired in the register' : 'is not in the register'}. ${belongsTo(category, vendorName)}.`));
-      if (category === 'unclassified') found.push(finding('UNCLASSIFIED', item.id, unclassified(item)));
+      found.push(finding('NEW', item.id, `${label(item)} ${retired ? 'is back. It was retired in the register' : 'is not in the register'}. ${belongsTo(category, vendorName)}.${proposalText(known)}`, {
+        category,
+        ...(known.classification.suggested ? { suggested: known.classification.suggested } : {}),
+        confidence: known.classification.confidence,
+        evidence: known.classification.evidence,
+      }));
+      if (category === 'unclassified') found.push(undecided(known, observation));
     } else found.push(...changes(item, entry));
 
     const early = item.states.filter((s) => !isGranted(category, s));
@@ -143,14 +150,25 @@ export function diffItems(observation: Observation, register: Register, state: S
     if (entry.status === 'retired') continue;
     const misses = state.misses[entry.id] ?? 0;
     if (misses >= goneAfter) found.push(finding('GONE', entry.id, `${label(entry)} was not seen in the last ${misses} healthy scans.`, { misses }));
-    if (entry.category === 'unclassified') found.push(finding('UNCLASSIFIED', entry.id, unclassified(entry)));
-    if (entry.category === 'necessary' && entry.status === 'proposed') {
-      found.push(unconfirmed(entry, observation));
-    }
+    if (categoryInForce(entry) === 'unclassified') found.push(undecided(entry, observation));
   }
   // Several observed names can share one entry. One finding is enough.
   const unique = new Map(found.map((f) => [JSON.stringify([f.kind, f.item, f.details?.field]), f]));
   return [...unique.values()];
+}
+
+/** Where a proposal comes from and how sure it is. The evidence quotes the cookie data, so it is escaped. */
+function proposalText({ classification: { source, confidence, evidence, suggested } }: RegisterItem): string {
+  if (source === 'none') return '';
+  return ` ${suggested ? `The cookie data takes it for ${suggested}, which only a person can say.` : 'That is a proposal.'} Source: ${escapeText(evidence[0] ?? source)} The confidence is ${confidence} of 1.`;
+}
+
+/** What nobody has decided is one finding, and one question to the person who reads the report. */
+function undecided(entry: RegisterItem, observation: Observation): Finding {
+  if (awaitsNecessary(entry)) return unconfirmed(entry, observation);
+  const where = entry.seen.pages?.length ? `, first seen on ${entry.seen.pages.slice(0, 3).map(code).join(', ')}` : '';
+  const by = entry.setBy.host ? `It is written by ${entry.setBy.host}${where}.` : where ? `It was${where.slice(1)}.` : '';
+  return finding('UNCLASSIFIED', entry.id, unclassified(entry), { question: [`What is ${code(entry.pattern)} on ${entry.domain} for, and whose is it?`, by].filter(Boolean).join(' ') });
 }
 
 /**
@@ -162,13 +180,14 @@ function unconfirmed(entry: RegisterItem, observation: Observation): Finding {
   const early = WITHOUT_CONSENT.filter((s) => observation.items.some((item) => entryFor(item, [entry]) && item.states.includes(s)));
   const foreign = entry.party === 'third' || (entry.setBy.host !== null && partyOf(entry.setBy.host, site) === 'third');
   const parts = [
-    `${label(entry)} is only proposed as necessary. It belongs to ${vendorLabel(entry) ?? 'an unnamed vendor'}.`,
+    `${label(entry)} is only proposed as necessary, so it counts as needing consent. It belongs to ${vendorLabel(entry) ?? 'an unnamed vendor'}.`,
     writerText(entry.setBy),
     early.length ? `It was stored ${stateList(early)}.` : null,
     foreign ? 'It comes from another site, which strictly necessary items rarely do.' : null,
     'A person has to confirm that the site cannot work without it.',
   ];
-  return { ...finding('UNCONFIRMED', entry.id, parts.filter(Boolean).join(' ')), severity: foreign ? 'high' : 'review' };
+  const question = `Does what the visitor came for work without ${code(entry.pattern)} on ${entry.domain} (${vendorLabel(entry) ?? 'vendor not known'})?`;
+  return { ...finding('UNCONFIRMED', entry.id, parts.filter(Boolean).join(' '), { question }), severity: foreign ? 'high' : 'review' };
 }
 
 /** Loading Tag Manager needs consent itself, whether or not a tag in it stores anything. */
@@ -197,5 +216,5 @@ export function scriptFindings({ consentScript, tool }: Observation): Finding[] 
   ];
 }
 
-const unclassified = (item: ObservedItem | RegisterItem) =>
+const unclassified = (item: RegisterItem) =>
   `Nobody knows what ${label(item).replace('The', 'the')} is for${item.setBy.host ? `. It was written by ${item.setBy.host}` : ''}. It counts as needing consent until a person decides.`;

@@ -42,11 +42,11 @@ The banner's own cookie, `keksdose_consent`, is always on the list of necessary 
 
 ## What gets in, and what never does
 
-The banner does not wait for your confirmation. `consent-config` takes every register entry that has a category, whether its status is `proposed` or `confirmed`. A proposed analytics entry is asked about, and a proposed necessary entry is shown as necessary. So read and confirm the register before you generate the banner's config. For entries that are only proposed as `necessary`, `consent-config` warns you by name, because visitors would read them as necessary.
+The banner does not wait for your confirmation. `consent-config` takes every register entry that has a category, whether its status is `proposed` or `confirmed`. A proposed analytics entry is asked about. `necessary` is the exception: nothing is shown as necessary before you have confirmed it, apart from the banner's own cookie. So read and confirm the register before you generate the banner's config. `consent-config` names every entry that is only suggested as necessary.
 
 Three things never get in:
 
-- **An entry without a category.** Nobody can agree to something that nobody can explain, so an unclassified item is not in the banner. `consent-config` names every such item when it runs, and the daily report lists it as `UNCLASSIFIED`.
+- **An entry without a category,** also one the cookie data calls necessary and you have not confirmed. Nobody can agree to something that nobody can explain, so an unclassified item is not in the banner. `consent-config` names every such item when it runs, and the daily report lists it as `UNCLASSIFIED`.
 - **A retired entry.**
 - **A category without entries.** A site that only stores necessary items is never asked anything, because there is nothing to ask.
 

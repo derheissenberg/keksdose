@@ -126,7 +126,7 @@ describe('diff', () => {
     const seen = observe(item('_stat', { states: ['accept-all'] }), item('login', { states: ['accept-all'] }), item('odd`\n# x', { states: ['accept-all'] }));
     const { findings } = diff(seen, { schema: 'keksdose/register@1', site: '', updatedAt: '', items: [] });
     const fresh = findings.filter((f) => f.kind === 'NEW');
-    expect(fresh.find((f) => f.item!.includes('_stat'))).toMatchObject({ details: { category: 'analytics', confidence: 0.8 }, message: expect.stringMatching(/test.*confidence 0\.8/i) });
+    expect(fresh.find((f) => f.item!.includes('_stat'))).toMatchObject({ details: { category: 'analytics', confidence: 0.9 }, message: expect.stringMatching(/test.*confidence is 0\.9/i) });
     expect(fresh.find((f) => f.item!.includes('odd'))).toMatchObject({ details: { category: 'unclassified', confidence: 0 } });
     const report = renderReport(file(seen, findings), seen);
     const questions = report.split('## Questions for you')[1]!.split('\n## ')[0]!.split('\n').filter((line) => /^\d+\. /.test(line));
@@ -138,7 +138,7 @@ describe('diff', () => {
 
   it('does not count an item as missing while its page fails to load', () => {
     const register = initRegister(observe(item('login', { pages: ['/video'] })), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const broken = observe();
     broken.pages.push({ url: '', path: '/video', source: 'crawl', status: 500, ok: false });
     let { state } = diff(broken, register);
@@ -152,7 +152,7 @@ describe('diff', () => {
     const register = initRegister(observe(item('login')), knowledge);
     const [entry] = register.items;
     const old: StateFile = { schema: 'keksdose/state@1', lastHealthyScan: null, misses: { [entry!.id]: 7 } };
-    entry!.status = 'retire-proposed';
+    Object.assign(entry!, { category: 'necessary', status: 'retire-proposed' });
     const waiting = diff(observe(), register, old);
     expect(waiting.findings).toEqual([]);
     entry!.status = 'confirmed';
@@ -163,7 +163,7 @@ describe('diff', () => {
 
   it('starts counting again when an item flickers, and counts one scan once', () => {
     const register = initRegister(observe(item('login')), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const empty = observe();
     let { state } = diff(empty, register);
     ({ state } = diff(empty, register, state));
@@ -181,7 +181,7 @@ describe('diff', () => {
 
   it('reports a change of party, of writer and of lifetime, and forgives one day', () => {
     const register = initRegister(observe(item('login')), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const now = observe(item('login', { party: 'third', lifetimeDays: null, session: true, setBy: { via: 'http', host: 'cdn.example' } }));
     expect(diff(now, register).findings.map((f) => f.details)).toEqual([
       { field: 'lifetime', from: 30, to: 'session' },
@@ -250,7 +250,7 @@ describe('update', () => {
 
   it('takes over what was measured and leaves category and status alone', () => {
     const register = initRegister(observe(item('login')), knowledge);
-    register.items[0]!.status = 'confirmed';
+    Object.assign(register.items[0]!, { category: 'necessary', status: 'confirmed' });
     const now = observe(item('login', { lifetimeDays: 5 }));
     const { register: updated } = updateRegister(register, file(now, diff(now, register).findings), now, knowledge);
     expect(updated.items[0]).toMatchObject({ status: 'confirmed', category: 'necessary', lifetime: { observedDays: 5 } });

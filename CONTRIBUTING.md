@@ -42,7 +42,7 @@ A pull request that breaks one of these will not be merged, whatever else it doe
 
 - Call a scan healthy when the pages did not load. Empty is not healthy.
 - Drop an item it cannot classify. Unknown is shown and treated as needing consent.
-- Confirm `necessary` by itself. The tool proposes and a person confirms.
+- File an item as `necessary` or confirm it by itself. The tool notes the suggestion, and a person writes the category.
 - Say that a site is lawful, or use the words "compliant" or "konform", anywhere in its output.
 - Delete a register entry.
 - Write down the value of a cookie or a storage key.

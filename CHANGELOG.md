@@ -2,6 +2,12 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.7.0
+
+- The day a site gets its first entry that needs consent, the report says that the site has to start asking, because of which entry, and what has to change in the page (`NOTICE`, all of severity high): `question-starts`, `script-not-first` (the consent script has `defer` or `async`, is a module, or stands behind somebody else's script), `script-missing` and `settings-link-missing`, each with the pages. As long as no entry needs consent, none of this is asked for.
+- `scan` looks at every page for the place of the consent script and for the link to the settings (`consentPages` in `observation.json`). Only for the Keksdose banner.
+- New setting `consent.settingsLink`: a selector, for a site that opens the settings in a way of its own.
+
 ## 0.6.0
 
 - `keksdose notice --write` also writes `.keksdose/privacy-draft.<language>.md`: a draft for the privacy notice with a section per vendor, in every language of the site. It says what is stored and what for, how long, how to withdraw, and where each statement comes from. What the register does not hold (address, legal basis, processing in other countries) is marked `OPEN:` (`OFFEN:`) and never invented. The tool uses fixed sentences and no language model.

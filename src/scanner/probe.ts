@@ -13,8 +13,19 @@ export interface WriteRecord {
   script: string | null;
 }
 
+/** How the page's consent script came to run. Sent once per page, at the moment it announces itself. */
+export interface ScriptRecord {
+  kind: 'consent-script';
+  how: 'defer' | 'async' | 'module' | 'after-load' | null;
+  /** The addresses of the scripts that stand in front of it. */
+  front: string[];
+  /** The addresses of the scripts that had stored something by then. */
+  wrote: string[];
+}
+
 export function probe(binding: string): void {
   const seen = new Set<string>();
+  const wrote = new Set<string>();
 
   /** The first http address on the call stack: the script that called us. */
   const caller = (): string | null => {
@@ -41,6 +52,7 @@ export function probe(binding: string): void {
       const key = JSON.stringify(record);
       if (seen.has(key)) return;
       seen.add(key);
+      if (record.script) wrote.add(record.script);
       const report = (window as unknown as Record<string, (record: unknown) => Promise<void> | undefined>)[binding];
       report?.(record)?.catch?.(() => {});
     } catch {
@@ -83,6 +95,31 @@ export function probe(binding: string): void {
           const name = pair.includes('=') ? pair.slice(0, pair.indexOf('=')).trim() : '';
           const domain = /;\s*domain\s*=\s*\.?([^;\s]+)/i.exec(text)?.[1];
           if (name) note('cookie', name, domain);
+        },
+      });
+    }
+  } catch {
+    /* nothing */
+  }
+
+  // The consent script sets `window.keksdose` as soon as it runs. That moment says what was there before it.
+  try {
+    if (window.top === window) {
+      Object.defineProperty(window, 'keksdose', {
+        configurable: true,
+        enumerable: false,
+        get: () => undefined,
+        set(api: unknown) {
+          Object.defineProperty(window, 'keksdose', { configurable: true, enumerable: true, writable: true, value: api });
+          try {
+            const script = document.currentScript as HTMLScriptElement | null;
+            const how = !script ? 'module' : script.src && script.async ? 'async' : script.src && script.defer ? 'defer' : document.readyState !== 'loading' ? 'after-load' : null;
+            const front = [...document.scripts].filter((other) => script && other.src && other !== script && other.compareDocumentPosition(script) & Node.DOCUMENT_POSITION_FOLLOWING).map((other) => other.src);
+            const report = (window as unknown as Record<string, (record: unknown) => Promise<void> | undefined>)[binding];
+            report?.({ kind: 'consent-script', how, front, wrote: [...wrote] })?.catch?.(() => {});
+          } catch {
+            /* nothing */
+          }
         },
       });
     }

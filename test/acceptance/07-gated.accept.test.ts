@@ -233,7 +233,8 @@ describe('E · the gated shop, end to end', () => {
 
       await fixture.set('gated', { plant: '_clck' });
       must(n.run('run'), 1);
-      const switched = n.read<FindingsFile>('findings.json').findings.filter((f) => ['question-starts', 'script-not-first', 'settings-link-missing'].includes(String(f.details?.reason)));
+      const { findings } = n.read<FindingsFile>('findings.json');
+      const switched = ['question-starts', 'script-not-first', 'settings-link-missing'].flatMap((reason) => findings.filter((f) => f.details?.reason === reason));
       const pages = n.read<Observation>('observation.json').pages.map((page) => page.path).sort();
       expect(switched.map((f) => f.details!.reason)).toEqual(['question-starts', 'script-not-first', 'settings-link-missing']);
       expect(switched[1]!.details).toMatchObject({ how: 'defer' });

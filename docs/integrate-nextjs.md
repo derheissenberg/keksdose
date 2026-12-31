@@ -96,7 +96,7 @@ npx keksdose consent-config
 npx keksdose notice --write
 ```
 
-**A site that asks nobody.** (If it should still tell visitors what it stores, see `consent.inform` in [contracts.md](contracts.md).) If the scan finds nothing from another party and you confirm every entry as necessary, there is nothing to agree to. Leave `"consent": { "adapter": "none" }`, skip sections 3, 4 and 6, and do not load the consent script: a banner without a question is an interruption for nothing. Keep section 5, the table, and section 8, the daily check. `"notice": { "url": "/privacy", "credit": true }` puts "Powered by Keksdose 🍪" below the table; with `{ "url": "https://…" }` in place of `true` the name is a link. The table's rows are then in `notice.json` under `rows`, the line under `credit`.
+**A site that asks nobody.** (If it should still tell visitors what it stores, see `consent.inform` in [contracts.md](contracts.md).) If the scan finds nothing from another party and you confirm every entry as necessary, there is nothing to agree to. Leave `"consent": { "adapter": "none" }`, skip sections 3, 4 and 6, and do not load the consent script: a banner without a question is an interruption for nothing. Keep section 5, the table, and section 8, the daily check. `"notice": { "url": "/privacy", "credit": true }` puts "Powered by Keksdose 🍪" below the table; with `{ "url": "https://…" }` in place of `true` the name is a link. The table's rows are then in `notice.json` under `rows`, the line under `credit`. The day something on the site needs consent after all, the report says that the site has to start asking: then sections 3, 4 and 6 are due.
 
 ## 3. The layout
 
@@ -162,6 +162,8 @@ Withdrawing has to be as easy as agreeing, on every page:
 ```tsx
 <button type="button" data-keksdose-open="">Cookie-Einstellungen</button>
 ```
+
+The daily scan looks for this attribute on every page. If your site opens the settings in a way of its own, with `window.keksdose.open()`, name that element in the config: `"consent": { "settingsLink": "#cookie-settings" }`.
 
 Privacy notice and imprint belong next to it, one click from every page, in both languages:
 

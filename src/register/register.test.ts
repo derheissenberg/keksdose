@@ -318,7 +318,7 @@ describe('from a note to a question', () => {
       ['high', { reason: 'script-not-first', pages: ['/c'], before: ['https://tags.example/t.js'] }],
       ['high', { reason: 'script-missing', pages: ['/d'] }],
     ]);
-    expect(found[0]!.message).toMatch(/`defer`.*`\/a`, `\/b`.*without/s);
+    expect(found[0]!.message).toMatch(/`\/a`, `\/b`.*`defer`.*without/s);
     expect(found[1]!.message).toContain('`https://tags.example/t.js`');
   });
 

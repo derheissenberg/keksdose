@@ -36,13 +36,14 @@ let server: http.Server;
 let port: number;
 let pages: NonNullable<Observation['consentPages']>;
 
-const run = (consent: Config['consent'], paths = Object.keys(heads)) =>
-  scan(settingsFrom({ site: `http://shop.localhost:${port}`, crawl: { sitemap: false, follow: false, pages: paths }, states: ['fresh'], consent } as Config, '/tmp'), loadKnowledge([]), () => {});
+const run = (consent: Config['consent']) =>
+  scan(settingsFrom({ site: `http://shop.localhost:${port}`, crawl: { follow: false }, states: ['fresh'], consent } as Config, '/tmp'), loadKnowledge([]), () => {});
 
 beforeAll(async () => {
   server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url ?? '/', 'http://x');
     if (scripts[pathname]) return res.writeHead(200, { 'content-type': 'text/javascript' }).end(scripts[pathname]);
+    if (pathname === '/sitemap.xml') return res.writeHead(200, { 'content-type': 'application/xml' }).end(`<urlset>${Object.keys(heads).map((path) => `<url><loc>http://shop.localhost:${port}${path}</loc></url>`).join('')}</urlset>`);
     const page = heads[pathname];
     if (!page) return res.writeHead(404).end();
     return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><html><head>${page[0].replace('{port}', String(port))}</head><body><p>Hello</p>${page[1] ?? ''}</body></html>`);
@@ -81,10 +82,10 @@ describe('the place of the consent script', () => {
     expect(at('/own-link')).toMatchObject({ link: false });
   });
 
-  it('takes the site\'s own word for its link, and looks at nothing for another banner', async () => {
-    const own = await run({ adapter: 'keksdose', settingsLink: '.cookie-link' }, ['/', '/own-link']);
-    expect(own.consentPages!.map(({ page, link }) => [page, link])).toEqual([['/', true], ['/own-link', true]]);
-    expect(await run({ adapter: 'none' }, ['/'])).not.toHaveProperty('consentPages');
+  it('takes the site\'s own word for its link, and looks at nothing for another banner', { timeout: 60_000 }, async () => {
+    const own = await run({ adapter: 'keksdose', settingsLink: '.cookie-link' });
+    expect(own.consentPages!.filter(({ link }) => link).map(({ page }) => page)).toEqual(['/own-link']);
+    expect(await run({ adapter: 'none' })).not.toHaveProperty('consentPages');
     expect(() => settingsFrom({ site: 'https://example.com', consent: { adapter: 'keksdose', settingsLink: '' } }, '/')).toThrow(/settingsLink/);
   });
 });

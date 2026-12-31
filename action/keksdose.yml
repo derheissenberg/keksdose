@@ -14,6 +14,10 @@
 #   1. keksdose is a dev dependency of the site, and .keksdose/register.json is committed.
 #   2. Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
 #   3. The three lines BUILD, START and ADDRESS below fit the site.
+#
+# GitHub holds the site's checks back on the pull request this file opens, until a person clicks "Approve
+# workflows to run" there. That is on purpose. Why, and the other way: docs/how-the-crawl-works.md, "The
+# site's checks on the daily pull request".
 name: keksdose
 
 on:

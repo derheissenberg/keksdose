@@ -14,6 +14,8 @@ export interface ConsentAdapter {
   choose(page: Page, state: ConsentState): Promise<void>;
   /** Whether the site's own dialog locks this page right now, so that nobody can use what is behind it. */
   locksPage?(page: Page): Promise<boolean>;
+  /** Whether the live config asks for anything, and whether the page has a link to the settings. */
+  offers?(page: Page, settingsLink?: string): Promise<{ asks: boolean; link: boolean }>;
   /** The version the site's own consent script says it has, null when it says none. Undefined: no such script on this page. */
   scriptVersion?(page: Page): Promise<string | null | undefined>;
 }
@@ -22,6 +24,11 @@ const configured = (page: Page) =>
   page.evaluate(() => (window as unknown as { keksdoseConfig?: { categories?: string[] } }).keksdoseConfig?.categories ?? null);
 
 const keksdose: ConsentAdapter = {
+  async offers(page, settingsLink = '[data-keksdose-open]') {
+    const categories = await configured(page);
+    return { asks: Array.isArray(categories) && CATEGORIES.some((category) => categories.includes(category)), link: (await page.locator(settingsLink).count()) > 0 };
+  },
+
   async scriptVersion(page) {
     const said = await page.evaluate(() => {
       const api = (window as unknown as { keksdose?: { version?: unknown } }).keksdose;

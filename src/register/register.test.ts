@@ -4,6 +4,7 @@ import { Knowledge } from '../knowledge/index.js';
 import { diffItems, nextState, scriptFindings, tagManagerFindings } from './diff.js';
 import { initRegister } from './init.js';
 import { renderReport } from './report.js';
+import { switchFindings } from './switch.js';
 import { updateRegister } from './update.js';
 
 const knowledge = new Knowledge([
@@ -289,5 +290,55 @@ describe('report', () => {
     const text = renderReport(file(broken, []), broken);
     expect(text).toContain('Scan unhealthy');
     expect(text).not.toContain('No findings');
+  });
+});
+
+// Added 2026-12-31.
+describe('from a note to a question', () => {
+  type Pages = NonNullable<Observation['consentPages']>;
+  const first = { script: 'first', asks: true, link: true } as const;
+  const stat = item('_stat', { states: ['fresh'] });
+  const see = (consentPages: Pages | undefined, adapter: 'keksdose' | 'none' = 'keksdose', items = [stat]) => {
+    const observation = { ...observe(...items), ...(consentPages ? { consentPages } : {}) };
+    return switchFindings(observation, initRegister(observation, knowledge), adapter);
+  };
+  const reasons = (...args: Parameters<typeof see>) => see(...args).map((f) => f.details!.reason);
+
+  it('says that the site has to start asking, because of which entry, as long as the live page does not', () => {
+    const found = see([{ page: '/', ...first, asks: false }]);
+    expect(found).toMatchObject([{ kind: 'NOTICE', severity: 'high', details: { reason: 'question-starts', items: ['cookie:_stat@example.com'] } }]);
+    expect(found[0]!.message).toContain('`_stat`');
+    expect(see([{ page: '/', ...first }])).toEqual([]);
+  });
+
+  it('names the pages where the script does not come first, how it is loaded, and what stands before it', () => {
+    const found = see([{ page: '/', ...first }, { page: '/a', ...first, script: 'late', how: 'defer' }, { page: '/b', ...first, script: 'late', how: 'defer' }, { page: '/c', ...first, script: 'late', before: ['https://tags.example/t.js'] }, { page: '/d', ...first, script: 'missing', asks: false }]);
+    expect(found.map((f) => [f.severity, f.details])).toEqual([
+      ['high', { reason: 'script-not-first', pages: ['/a', '/b'], how: 'defer' }],
+      ['high', { reason: 'script-not-first', pages: ['/c'], before: ['https://tags.example/t.js'] }],
+      ['high', { reason: 'script-missing', pages: ['/d'] }],
+    ]);
+    expect(found[0]!.message).toMatch(/`\/a`, `\/b`.*`defer`.*without/s);
+    expect(found[1]!.message).toContain('`https://tags.example/t.js`');
+  });
+
+  it('names the pages without a link to the settings', () => {
+    expect(see([{ page: '/', ...first }, { page: '/a', ...first, link: false }]).map((f) => f.details)).toEqual([{ reason: 'settings-link-missing', pages: ['/a'] }]);
+  });
+
+  it('asks for nothing of this while no entry needs consent, and leaves an open question to the person', () => {
+    const wrong: Pages = [{ page: '/', script: 'late', how: 'defer', asks: false, link: false }];
+    expect(reasons(wrong, 'keksdose', [])).toEqual([]);
+    expect(reasons(wrong, 'keksdose', [item('odd', { states: ['fresh'] })])).toEqual([]);
+    expect(reasons(wrong)).toEqual(['question-starts', 'script-not-first', 'settings-link-missing']);
+  });
+
+  it('tells a site without any banner that it needs one', () => {
+    const found = see(undefined, 'none');
+    expect(found).toMatchObject([{ kind: 'NOTICE', severity: 'high', details: { reason: 'question-starts', items: ['cookie:_stat@example.com'] } }]);
+    expect(found[0]!.message).toMatch(/"adapter": "keksdose"/);
+    expect(reasons(undefined, 'none', [])).toEqual([]);
+    // Another banner: nobody looked.
+    expect(reasons(undefined, 'keksdose')).toEqual([]);
   });
 });

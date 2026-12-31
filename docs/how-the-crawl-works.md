@@ -103,7 +103,7 @@ A page counts as loaded only when it loaded in every consent state. An unhealthy
 | `UNCONFIRMED` | The cookie data calls an item necessary, and no person has confirmed that yet. Until then it counts as needing consent |
 | `CHANGED` | Something measured differs from the register: the lifetime, whether the item belongs to your site or to another one (first or third party), or which script or server writes it |
 | `GONE` | A registered item was missing in several healthy scans in a row. How many is `goneAfter` in the config, and the default is three |
-| `NOTICE` | The privacy notice or the banner has fallen behind the register: a vendor is not named, a legal page is missing or locked, a sentence such as "There are no cookies" is no longer true, the cookie table or the banner's config is outdated, a text is missing in one of the site's languages, or the site runs a consent script of another version than the tool |
+| `NOTICE` | The privacy notice or the banner has fallen behind the register: a vendor is not named, a legal page is missing or locked, a sentence such as "There are no cookies" is no longer true, a site that only informed has to start asking (and which pages load the consent script too late or have no link to the settings), the cookie table or the banner's config is outdated, a text is missing in one of the site's languages, or the site runs a consent script of another version than the tool |
 
 When you name your Tag Manager container, its audit can add `MISMATCH`, `UNKNOWN_TAG` and `COVERAGE`. The exact rules for every finding are in [contracts.md](contracts.md).
 

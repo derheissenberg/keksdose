@@ -215,4 +215,53 @@ describe('E · the gated shop, end to end', () => {
       await fixture.reset();
     }
   });
+
+  // Added 2026-12-31: the day a site that only informs gets its first entry that needs consent.
+  it('E14 says that the note has to become a question, and what has to change in the page for it', async () => {
+    const quiet = { consent: { adapter: 'keksdose', inform: true, imprintUrl: '/imprint' } } as const;
+    const n = workdir('gated-note', 'gated', quiet);
+    await fixture.set('gated', { note: true, unlinked: true });
+    try {
+      must(n.run('scan'));
+      must(n.run('init'));
+      confirmAll(n);
+      must(n.run('consent-config'));
+      must(n.run('notice', '--write'));
+      expect(n.read<ConsentConfig>('consent-config.json')).toMatchObject({ inform: true, categories: ['necessary'] });
+      // Nothing needs consent, so neither "defer" nor the missing link is anybody's problem.
+      must(n.run('run'));
+
+      await fixture.set('gated', { plant: '_clck' });
+      must(n.run('run'), 1);
+      const { findings } = n.read<FindingsFile>('findings.json');
+      const switched = ['question-starts', 'script-not-first', 'settings-link-missing'].flatMap((reason) => findings.filter((f) => f.details?.reason === reason));
+      const pages = n.read<Observation>('observation.json').pages.map((page) => page.path).sort();
+      expect(switched.map((f) => f.details!.reason)).toEqual(['question-starts', 'script-not-first', 'settings-link-missing']);
+      expect(switched[1]!.details).toMatchObject({ how: 'defer' });
+      for (const finding of switched.slice(1)) expect([...(finding.details!.pages as string[])].sort()).toEqual(pages);
+      for (const finding of switched) expect(n.text('report.md')).toContain(finding.message);
+
+      must(n.run('update'));
+      must(n.run('consent-config'));
+      const asks = n.read<ConsentConfig>('consent-config.json');
+      expect(asks).not.toHaveProperty('inform');
+      expect(asks.categories).toEqual(['necessary', 'analytics']);
+      // The change is in the register now and not yet live. The report keeps saying so.
+      must(n.run('diff'), 1);
+      expect(n.read<FindingsFile>('findings.json').findings.some((f) => f.details?.reason === 'question-starts')).toBe(true);
+    } finally {
+      await fixture.reset();
+    }
+  });
+
+  it('E15 sees a file of somebody else in front of the consent script', async () => {
+    const n = workdir('gated-behind', 'gated', { states: ['fresh'] });
+    await fixture.set('gated', { place: 'behind' });
+    try {
+      must(n.run('scan'));
+      expect(n.read<Observation>('observation.json').consentPages![0]).toMatchObject({ script: 'late', before: [expect.stringContaining('//tracker.localhost')], asks: true, link: true });
+    } finally {
+      await fixture.reset();
+    }
+  });
 });

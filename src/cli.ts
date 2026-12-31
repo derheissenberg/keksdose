@@ -21,6 +21,7 @@ import { noticeFile, noticeHtml, noticeMarkdown, noticeRows, type NoticeFile } f
 import { SEVERITY, diffItems, nextState, scriptFindings, sortFindings, tagManagerFindings } from './register/diff.js';
 import { GITIGNORE, checkRegister, initRegister } from './register/init.js';
 import { awaitsNecessary, vendorLabel } from './register/entries.js';
+import { switchFindings } from './register/switch.js';
 import { renderReport } from './register/report.js';
 import { updateRegister } from './register/update.js';
 import { scan } from './scanner/scan.js';
@@ -164,7 +165,7 @@ async function compare(settings: Settings): Promise<FindingsFile> {
     const notice = noticeFindings(observation, register, settings.languages.filter((lang) => settings.words.get(lang)?.notice), data.has('notice.json') ? data.read<NoticeFile>('notice.json', '') : null, settings.noticeCredit, settings.words, proposed);
     file.findings.push(...notice.findings, ...translationFindings(proposed, settings));
     const claims = claimFindings(observation, proposed, file.findings.flatMap((finding) => (finding.kind === 'LEAK' && finding.item ? [finding.item] : [])));
-    file.findings.push(...claims.findings);
+    file.findings.push(...claims.findings, ...switchFindings(observation, proposed, settings.consent.adapter));
     file.blindSpots.push(...notice.blindSpots, ...claims.blindSpots);
     if (data.has('consent-config.json') && toJson(makeConsentConfig(register, settings).config) !== toJson(data.read('consent-config.json', ''))) {
       file.findings.push({

@@ -97,6 +97,7 @@ export function settingsFrom(config: Config, base: string): Settings {
   if (consent.imprintUrl !== undefined && !isLocalUrl(consent.imprintUrl, languages)) throw wrong('"consent.imprintUrl" is one path, for example "/imprint", or one per language: { "de": "/impressum", "en": "/imprint" }.');
   if (config.notice?.url !== undefined && !isLocalUrl(config.notice.url, languages)) throw wrong('"notice.url" is one path, for example "/privacy", or one per language: { "de": "/datenschutz", "en": "/privacy" }.');
   if (consent.openPages && !(Array.isArray(consent.openPages) && consent.openPages.every((page) => typeof page === 'string'))) throw wrong('"consent.openPages" is a list of paths, for example ["/en/privacy"].');
+  if (consent.settingsLink !== undefined && (typeof consent.settingsLink !== 'string' || !consent.settingsLink.trim())) throw wrong('"consent.settingsLink" is a selector, for example "#cookie-settings".');
   if (consent.inform !== undefined && typeof consent.inform !== 'boolean') throw wrong('"consent.inform" is true or false.');
   if (consent.inform && consent.adapter !== 'keksdose') throw wrong('"consent.inform" is shown by the Keksdose script, so it needs "consent.adapter": "keksdose".');
   if (consent.adapter === 'selectors' && !consent.selectors?.acceptAll && !consent.selectors?.rejectAll) {

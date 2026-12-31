@@ -125,6 +125,8 @@ export interface Config {
      * needs consent: then the banner asks.
      */
     inform?: boolean;
+    /** The element that opens the cookie settings, as a selector. Default `[data-keksdose-open]`. Only for a site that opens them in a way of its own. */
+    settingsLink?: string;
   };
   /** States to scan. Default: `fresh` without a dialog; with one: fresh, reject-all, accept-all and one `only:` state per category the dialog offers. */
   states?: ConsentState[];
@@ -198,6 +200,22 @@ export interface Observation {
    * that does not say it: older than 0.2.0. Missing when the page has none, or another banner.
    */
   consentScript?: { version: string | null };
+  /** Where the Keksdose consent script stands on every page that loaded on the first visit. Missing for another banner or none. */
+  consentPages?: ConsentPage[];
+}
+
+export interface ConsentPage {
+  /** As in `pages[].path`. */
+  page: string;
+  /** `first`: nothing can store anything before it. `late`: something can, see `how` and `before`. */
+  script: 'first' | 'late' | 'missing';
+  how?: 'defer' | 'async' | 'module' | 'after-load';
+  /** Scripts in front of it that belong to somebody else or had stored something. Addresses without their query. */
+  before?: string[];
+  /** Whether the live config asks for a category that needs consent. */
+  asks: boolean;
+  /** Whether the page has a link to the cookie settings. */
+  link: boolean;
 }
 
 export interface LegalPage {
@@ -404,7 +422,7 @@ export interface Finding {
   /**
    * NEW: `{ category, suggested?, confidence, evidence }` · UNCLASSIFIED, UNCONFIRMED: `{ question }` ·
    * CHANGED: `{ field, from, to }` · LEAK: `{ states, host? }` · MISMATCH: `{ requires, has }` ·
-   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated' | 'translation-missing' | 'sentence-outdated', page?, endsOn?, vendor?, vendors?, live?, tool?, lang?, texts?, items?, settings?, claim?, sentence? }` · COVERAGE: `{ expected, tag }`
+   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated' | 'translation-missing' | 'sentence-outdated' | 'question-starts' | 'script-not-first' | 'script-missing' | 'settings-link-missing', page?, endsOn?, vendor?, vendors?, live?, tool?, lang?, texts?, items?, settings?, claim?, sentence?, pages?, how?, before? }` · COVERAGE: `{ expected, tag }`
    */
   details?: Record<string, unknown>;
 }

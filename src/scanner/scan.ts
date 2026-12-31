@@ -3,7 +3,7 @@
 // The rule everything here serves: a scan that did not see the site must say so. Whatever
 // fails is counted, and an unhealthy scan carries no items.
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
-import type { ConsentState, Health, Journey, LegalPage, Observation, PageResult, Register } from '../contract.js';
+import type { ConsentState, Health, Journey, ConsentPage, LegalPage, Observation, PageResult, Register } from '../contract.js';
 import { legalUrls, type Settings } from '../config.js';
 import { hostOf, registrableDomain } from '../domains.js';
 import { messageOf } from '../errors.js';
@@ -11,7 +11,7 @@ import { VERSION } from '../files.js';
 import type { Knowledge } from '../knowledge/index.js';
 import { consentAdapter, type ConsentAdapter } from './consent.js';
 import { PageList } from './pages.js';
-import { probe, readLinks, readStorage, readText, type WriteRecord } from './probe.js';
+import { probe, readLinks, readStorage, readText, type ScriptRecord, type WriteRecord } from './probe.js';
 import { Recorder, type Unread } from './recorder.js';
 import { parseSitemap } from './sitemap.js';
 import { BLOCKED_HITS, isMeasurementHit } from './hits.js';
@@ -74,6 +74,7 @@ class Scan {
   private readonly linked = new Set<PageResult>();
   /** What was found at each address of the privacy notice and the imprint. */
   private readonly legal = new Map<string, Found>();
+  private consentPages: ConsentPage[] = [];
   private consentScript: { version: string | null } | undefined;
   private browserName = 'chromium';
   /** Measurement hits to Google Analytics that were recorded and not sent. */
@@ -243,6 +244,7 @@ class Scan {
       try {
         const page = await visitor.page();
         await this.pause();
+        visitor.consentScript = undefined;
         const response = await page.goto(target.url, { waitUntil: 'domcontentloaded', timeout: PAGE_TIMEOUT });
         status = response?.status() ?? null;
         const landed = new URL(page.url());
@@ -273,7 +275,7 @@ class Scan {
           await settle(page);
           await visitor.snapshot(target.path, (host) => this.isOurs(host));
           if ((await within(page.content(), STEP_TIMEOUT, 'Reading the page')).replace(/<!doctype[^>]*>/i, '') === NOTHING) error = 'answered with an empty page';
-          else if (first) await this.read(page, target, status, state);
+          else if (first) await this.read(visitor, page, target, status, state);
         }
         break;
       } catch (caught) {
@@ -314,13 +316,14 @@ class Scan {
   }
 
   /** What only has to be read once: links to follow, the text of the privacy notice, and whether the banner locks a legal page. */
-  private async read(page: Page, target: PageResult, status: number | null, state: ConsentState): Promise<void> {
+  private async read(visitor: Visitor, page: Page, target: PageResult, status: number | null, state: ConsentState): Promise<void> {
     const here = new URL(page.url()).origin;
     if (target.path === '/' && here !== this.list.origin) this.list.origin = here;
     if (target.path === '/' && this.adapter?.scriptVersion) {
       const version = await within(this.adapter.scriptVersion(page), STEP_TIMEOUT, 'Reading the version of the consent script');
       if (version !== undefined) this.consentScript = { version };
     }
+    if (this.adapter?.offers) await this.readConsentPage(visitor, page, target);
     if (this.settings.crawl.follow) {
       const links = await within(page.evaluate(readLinks), STEP_TIMEOUT, 'Reading the links');
       for (const link of links) {
@@ -344,6 +347,28 @@ class Scan {
         ...(locked === undefined ? {} : { locked }),
       });
     }
+  }
+
+  /** Does the consent script run before everything else here, and does the page offer the way back? */
+  private async readConsentPage(visitor: Visitor, page: Page, target: PageResult): Promise<void> {
+    const { asks, link } = await within(this.adapter!.offers!(page, this.settings.consent.settingsLink), STEP_TIMEOUT, 'Looking for the link to the settings');
+    const record = visitor.consentScript;
+    if (!record) return void this.consentPages.push({ page: target.path, script: 'missing', asks, link });
+    // The page names these addresses, so only what is one goes into a file, and never its query.
+    const addresses = (list: string[], wanted: (host: string) => boolean) =>
+      list.flatMap((address) => {
+        const host = hostOf(address);
+        return host && wanted(host) ? [address.split(/[?#]/)[0]!.slice(0, 200)] : [];
+      });
+    const before = [...new Set([...addresses(record.front, (host) => !this.isOurs(host)), ...addresses(record.wrote, () => true)])].slice(0, 20);
+    this.consentPages.push({
+      page: target.path,
+      script: record.how || before.length ? 'late' : 'first',
+      ...(record.how ? { how: record.how } : {}),
+      ...(before.length ? { before } : {}),
+      asks,
+      link,
+    });
   }
 
   private async journey(visitor: Visitor, journey: Journey, state: ConsentState): Promise<void> {
@@ -415,6 +440,7 @@ class Scan {
       blindSpots: this.describeBlindSpots(vanished, found.unread),
       ...(legalPages.length ? { legalPages } : {}),
       ...(this.consentScript ? { consentScript: this.consentScript } : {}),
+      ...(this.adapter?.offers ? { consentPages: this.consentPages } : {}),
     };
   }
 
@@ -534,6 +560,8 @@ export function judge(pages: PageResult[], reasons: string[], minPageSuccess: nu
 class Visitor {
   private tab: Page | undefined;
   private pending: Promise<void>[] = [];
+  /** What the consent script of the last page said about its place. */
+  consentScript: ScriptRecord | undefined;
   /** Buffered per visit, so that what happened on a foreign site can be left out. */
   private noted: Array<{ host: string | null; write: () => void }> = [];
 
@@ -552,7 +580,11 @@ class Visitor {
     context.on('requestfailed', (request) => {
       if (isMeasurementHit(request.url()) && /BLOCKED_BY_CLIENT|^inspector$/i.test(request.failure()?.errorText ?? '')) unsent();
     });
-    await context.exposeBinding(BINDING, (_source, record: WriteRecord) => {
+    await context.exposeBinding(BINDING, ({ frame }, record: WriteRecord | ScriptRecord) => {
+      if (record.kind === 'consent-script') {
+        if (!frame.parentFrame()) visitor.consentScript = record;
+        return;
+      }
       visitor.noted.push({ host: record.domain, write: () => recorder.scriptWrite(record) });
     });
     await context.addInitScript(probe, BINDING);

@@ -7,7 +7,7 @@ import { chromium, firefox, webkit, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ConsentConfig, ConsentRecord } from '../contract.js';
 import { ownerOf, parentDomains, parentPaths } from './store.js';
-import { langOf } from './texts.js';
+import { TEXTS, langOf } from './texts.js';
 
 const CONFIG: ConsentConfig = {
   schema: 'keksdose/consent-config@1',
@@ -476,6 +476,7 @@ describe('two languages', () => {
   it('reads German from every way a page writes it', () => {
     for (const value of ['de', 'DE', 'de-DE', 'de_DE', 'de-AT']) expect(langOf(value), value).toBe('de');
     for (const value of ['en', 'en-GB', '', 'fr', 'dex']) expect(langOf(value), value).toBe('en');
+    for (const [value, lang] of [['fr', 'fr'], ['pt-BR', 'pt-BR'], ['pt', 'pt-BR'], ['PT_pt', 'pt-BR'], ['it', 'de']] as const) expect(langOf(value, ['de', 'fr', 'pt-BR']), value).toBe(lang);
   });
 
   const both = { ...CONFIG, languages: ['de' as const, 'en' as const], privacyUrl: { de: '/datenschutz', en: '/privacy' }, imprintUrl: { de: '/impressum', en: '/imprint' } };
@@ -508,6 +509,23 @@ describe('two languages', () => {
     expect(await focused(page)).toBe('settings');
     await page.click(part('settings'));
     expect(await page.locator('input[data-keksdose-category="analytics"]').isChecked()).toBe(false);
+    await context.close();
+  });
+
+  it('speaks any language whose texts the config brings, and offers every other one', async () => {
+    const texts = { fr: { ...TEXTS.en, language: 'Français', reject: 'Tout refuser' } };
+    const { context, page, errors } = await open({ ...both, languages: ['de', 'en', 'fr'], texts, items: [...CONFIG.items, { kind: 'cookie', pattern: 'only_en', match: 'exact', category: 'analytics', vendor: 'Stats', purpose: { en: 'English words.' } }] }, { mainLang: 'fr-CA' });
+    expect(await label(page)).toBe('Tout refuser');
+    const others = page.locator(`${part('banner')} ${part('language')}`);
+    expect(await others.allInnerTexts()).toEqual(['Deutsch', 'English']);
+    // A purpose that is missing in the language is left out. It is not shown in another one.
+    await page.click(part('settings'));
+    expect(await page.locator(part('dialog')).textContent()).not.toContain('English words.');
+    await page.locator(part('language')).first().click();
+    expect(await label(page)).toBe('Alle ablehnen');
+    await page.locator(`${part('dialog')} ${part('language')}`).last().click();
+    expect(await label(page)).toBe('Tout refuser');
+    expect(errors).toEqual([]);
     await context.close();
   });
 

@@ -65,7 +65,7 @@ async function open(config: ConsentConfig | null, { csp, body = '', viewport = {
       return route.fulfill({ contentType: 'text/javascript', body: 'window.slowScriptRan = true' }).catch(() => {});
     }
     return route.fulfill({
-      contentType: 'text/html',
+      contentType: 'text/html; charset=utf-8',
       headers: csp ? { 'content-security-policy': csp } : {},
       body: `<!doctype html><html lang="en"><head><script nonce="n1">window.keksdoseConfig=${JSON.stringify(config)}</script><script nonce="n1" src="/consent.js"></script></head>
         <body><main${mainLang ? ` lang="${mainLang}"` : ''}><button id="page">Page</button><a href="#" data-keksdose-open id="footer">Cookies</a>${body}</main></body></html>`,

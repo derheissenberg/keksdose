@@ -46,11 +46,12 @@ describe('lifetime', () => {
 });
 
 describe('table', () => {
-  it('leaves retired entries out, keeps unclassified ones under their own heading, and falls back to English', () => {
+  it('leaves retired entries out, and keeps unclassified ones under their own heading', () => {
     const rows = noticeRows(register(entry('a'), entry('b', { status: 'retired' }), entry('c', { category: 'unclassified', vendorName: null, purpose: {} })), 'de');
     expect(rows.map((row) => row.name)).toEqual(['a', 'c']);
     const text = noticeMarkdown(rows, 'de');
-    expect(text).toContain('Counts visits.');
+    // Until 2026-12-31 the English purpose stood here. A missing translation is now said, see languages.test.ts.
+    expect(text).not.toContain('Counts visits.');
     expect(text).toContain('### Nicht eingeordnet');
   });
 

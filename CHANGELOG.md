@@ -2,6 +2,12 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.5.0
+
+- A site can have any language, not only German and English. `keksdose language fr` writes a file with every text to translate, and once it is filled in, the banner and the cookie table speak French. How: [docs/languages.md](docs/languages.md).
+- **A missing translation is a finding** (`NOTICE`, reason `translation-missing`), and nothing is filled up with English in silence any more. Where a purpose is missing in a language, the table and the banner say "Noch nicht übersetzt" ("Not translated yet"). Before, a German table showed the English purpose. The imported cookie data has English purposes only, so a German site will get this finding for every such entry whose German purpose nobody has written.
+- With three languages or more the banner offers a switch to each of the others.
+
 ## 0.4.0
 
 - New command `keksdose check --target <address>`: the check before a change goes live. It scans a local build or a preview and fails (exit code 1) only when something is stored without consent. Every other finding stands in the report and fails nothing.

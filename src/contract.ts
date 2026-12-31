@@ -17,7 +17,8 @@ export type ConsentCategory = 'functional' | 'analytics' | 'marketing';
 export type ConsentState = 'fresh' | 'reject-all' | 'accept-all' | `only:${ConsentCategory}`;
 export type StorageKind = 'cookie' | 'localStorage' | 'sessionStorage' | 'indexedDB' | 'cacheStorage';
 export type Party = 'first' | 'third';
-export type Lang = 'de' | 'en';
+/** A language code as pages write it: `de`, `en`, `fr`, `pt-BR`. German and English come with the package, others with a file of the site. */
+export type Lang = string;
 
 /** One address for every language, or one per language: `{ "de": "/impressum", "en": "/imprint" }`. */
 export type LocalUrl = string | Partial<Record<Lang, string>>;
@@ -70,7 +71,7 @@ export interface Config {
   site: string;
   /** Data folder. Default `.keksdose`. */
   dir?: string;
-  /** Languages of the notice and the banner. Default `["de", "en"]`. */
+  /** Languages of the site, for the notice and the banner. Default `["de", "en"]`. Any other one needs `<dir>/language.<code>.json`. */
   languages?: Lang[];
   crawl?: {
     /** Read `/sitemap.xml` (through the browser, not through Node's own network stack). Default true. */
@@ -403,7 +404,7 @@ export interface Finding {
   /**
    * NEW: `{ category, suggested?, confidence, evidence }` · UNCLASSIFIED, UNCONFIRMED: `{ question }` ·
    * CHANGED: `{ field, from, to }` · LEAK: `{ states, host? }` · MISMATCH: `{ requires, has }` ·
-   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated', page?, endsOn?, vendor?, vendors?, live?, tool? }` · COVERAGE: `{ expected, tag }`
+   * NOTICE: `{ reason: 'vendor-not-named' | 'table-outdated' | 'page-missing' | 'page-locked' | 'banner-outdated' | 'vendor-unnamed' | 'script-outdated' | 'translation-missing', page?, endsOn?, vendor?, vendors?, live?, tool?, lang?, texts?, items?, settings? }` · COVERAGE: `{ expected, tag }`
    */
   details?: Record<string, unknown>;
 }
@@ -494,7 +495,7 @@ export interface ConsentConfig {
   mode: 'after-consent' | 'advanced';
   privacyUrl?: LocalUrl;
   imprintUrl?: LocalUrl;
-  /** The languages the banner can show. With two, a visitor can switch. Default: German and English, no switch. */
+  /** The languages the banner can show. With more than one, a visitor can switch. Default: German and English, no switch. */
   languages?: Lang[];
   /**
    * `dialog`: the first layer locks the page until there is a choice. `bar`: it does not. Not
@@ -526,7 +527,7 @@ export interface ConsentConfig {
     purpose?: Partial<Record<Lang, string>>;
     lifetime?: Partial<Record<Lang, string>>;
   }>;
-  /** Text overrides per language. */
+  /** Text overrides per language. For a language the script does not bring itself: all of its texts. */
   texts?: Partial<Record<Lang, Record<string, string>>>;
   /**
    * "Powered by Keksdose 🍪" below the answers of the dialog (both views; not in the bar). Missing:

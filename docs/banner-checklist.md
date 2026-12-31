@@ -65,7 +65,7 @@ Read for this list:
 |---|---|---|
 | Purposes can be accepted or refused one by one, nothing preset | DSK Rn. 52, 118 | built in (B6) |
 | Name each provider; "partners" is not enough | DSK Rn. 120 | built in, from the register |
-| Say who accesses the device, for what purpose, and how long items last | DSK Rn. 37 | built in, from the register. German purposes are often missing in the imported data: **yours** |
+| Say who accesses the device, for what purpose, and how long items last | DSK Rn. 37 | built in, from the register. The imported data has English purposes only. A purpose that is missing in one of your languages is a finding: **yours** |
 | Banner and privacy notice agree on providers and purposes | DSK Rn. 40 | built in: both come from the register, `NOTICE` reports a gap |
 | `role="dialog"`, `aria-modal`, a name; focus moves in, Tab wraps, Escape closes, focus returns | APG | built in |
 | For longer content, focus the title first | APG; CC does the same | built in |

@@ -15,6 +15,7 @@ import { probe, readLinks, readStorage, readText, type WriteRecord } from './pro
 import { Recorder, type Unread } from './recorder.js';
 import { parseSitemap } from './sitemap.js';
 import { BLOCKED_HITS, isMeasurementHit } from './hits.js';
+import { localeOf } from '../languages.js';
 import { asSite, toCopy } from './target.js';
 
 const PAGE_TIMEOUT = 30_000;
@@ -175,7 +176,7 @@ class Scan {
   }
 
   private contextOptions() {
-    return { locale: this.settings.languages[0] === 'en' ? 'en-US' : 'de-DE', viewport: { width: 1280, height: 800 }, acceptDownloads: false };
+    return { locale: localeOf(this.settings.languages[0]!), viewport: { width: 1280, height: 800 }, acceptDownloads: false };
   }
 
   // -------------------------------------------------------------- one consent state

@@ -8,7 +8,7 @@ Written on 2026-12-21, before any code, by a different session than the one that
 
 | Level | Command | Means |
 |---|---|---|
-| 1 | `npm run check` | Type check, unit tests, and all acceptance tests against the fixture site (57 in build session 01, 66 since 2026-12-27, 76 since 2026-12-31). **The finish line of the build session** |
+| 1 | `npm run check` | Type check, unit tests, and all acceptance tests against the fixture site (57 in build session 01, 66 since 2026-12-27, 78 since 2026-12-31). **The finish line of the build session** |
 | 2 | workshop only | An early read-only test run against my own site. It no longer fits the site and is not part of the public repository |
 | 3 | `npm run launch:test`, `npm run launch:daily` (since 2026-12-27; before that by hand) | The five points of the finish line, on the live site: suites K, V, L and D below. With `LAUNCH_TARGET` the same tests run against a local build first |
 
@@ -59,6 +59,7 @@ The tests change the site through `http://127.0.0.1:4810/__fixture/set`: drop an
 | B banner | `06-consent` | B1 to B15 | Two real buttons of equal weight. Nothing stored and nobody contacted before a choice, and the page behind the dialog cannot be used until there is one. The privacy notice and the imprint are never locked. As a bar it locks nothing. Reject, accept, settings, withdraw (the page then loads again, without the tag manager), ask again on a new version. Order on the dataLayer: defaults, update, then the tag manager. Keyboard stays in the dialog, screen-reader name, Escape is no answer however often it is pressed. German and English. One file under 10 KB that talks to nobody else. It says its version (B15) |
 | E end to end | `07-gated` | E1 to E13 | The scanner clicks the real banner through six consent states and each stores exactly what it should. The consent config comes from the register. With a confirmed register the daily run is silent, and it speaks up the day the site changes. A copy of the site under another name, scanned with `--target`, fits the same register (E8). A privacy notice that moved to an address the banner locks is reported (E9). A linked legal page that answers 404 is reported although the scan stays healthy (E10). A journey whose start page is missing fails the scan, also where the 404 page carries the banner (E11). A consent script of another version than the tool is reported (E12). A tracking cookie the cookie data calls necessary is a leak and a question, and is shown to nobody as necessary (E13) |
 | G before the go-live | `08-before-go-live` | G1 to G7 | `check` on a copy of the shop passes with other findings, fails for an item stored without consent, and never passes a build it cannot see. The script of the workflow's job is run as it stands in `action/keksdose.yml`, with a stand-in for `npx`. That job may only read |
+| L languages | `09-languages` | L1, L2 | A language the package does not bring is a finding until its file is filled in, and is then in the banner and the table. A missing purpose is a finding and is never shown in English |
 
 ## Other browsers
 

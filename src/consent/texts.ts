@@ -9,7 +9,8 @@ export type TextKey =
   | Exclude<Category, 'unclassified'>
   | `${Exclude<Category, 'unclassified'>}Purpose`;
 
-export const TEXTS: Record<Lang, Record<TextKey, string>> = {
+/** The two languages the script brings. The texts of any other one stand in the site's config. */
+export const TEXTS: Record<string, Record<TextKey, string>> & Record<'de' | 'en', Record<TextKey, string>> = {
   de: {
     title: 'Cookies auf dieser Website',
     intro: 'Wenn Sie zustimmen, speichern wir Daten auf Ihrem Gerät, lesen sie aus und verarbeiten sie:',
@@ -76,4 +77,9 @@ export const TEXTS: Record<Lang, Record<TextKey, string>> = {
   },
 };
 
-export const langOf = (value: string): Lang => (/^de(\b|_)/i.test(value) ? 'de' : 'en');
+/** The offered language a page means with `fr-CA` or `de_DE`: the same code, the same language, English, or the first one. */
+export const langOf = (value: string, offered: Lang[] = ['de', 'en']): Lang => {
+  const wanted = value.toLowerCase().replace('_', '-');
+  const main = (lang: string) => lang.toLowerCase().split('-')[0];
+  return offered.find((lang) => lang.toLowerCase() === wanted) ?? offered.find((lang) => main(lang) === main(wanted)) ?? (offered.includes('en') ? 'en' : offered[0]!);
+};

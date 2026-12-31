@@ -192,11 +192,15 @@ export const expectedStates = (site: Site): ConsentState[] => Object.keys(truth.
 /** The category the tool may write by itself: what the cookie data calls necessary waits for a person (2026-12-31). */
 export const proposedCategory = (item: { category: Category }): Category => (item.category === 'necessary' ? 'unclassified' : item.category);
 
-/** What the review of a first register does: a person says yes to every suggestion, "necessary" included. */
+/**
+ * What the review of a first register does: a person says yes to every suggestion, "necessary" included, and
+ * writes the German purpose where the cookie data has only an English one (a finding since 2026-12-31).
+ */
 export function confirmAll(w: Workdir): Register {
   const register = w.read<Register>('register.json');
   for (const item of register.items) {
     if (item.category === 'unclassified' && item.classification.suggested) item.category = item.classification.suggested;
+    if (item.purpose.en) item.purpose.de ??= `Übersetzt: ${item.purpose.en}`;
     item.status = 'confirmed';
   }
   w.write('register.json', register);

@@ -13,6 +13,7 @@ import { ContainerUnavailable } from './gtm/container.js';
 import { openContainer, openContainerForDiff } from './gtm/index.js';
 import { checklist, recipeFile } from './gtm/recipe.js';
 import { loadKnowledge } from './knowledge/index.js';
+import { BUILT_IN, isLanguage, languageFile, languageName, spoken, translationFindings, type LanguageFile } from './languages.js';
 import { noticeFindings } from './notice/findings.js';
 import { noticeFile, noticeHtml, noticeMarkdown, noticeRows, type NoticeFile } from './notice/table.js';
 import { SEVERITY, diffItems, nextState, scriptFindings, sortFindings, tagManagerFindings } from './register/diff.js';
@@ -45,9 +46,11 @@ const HELP = `keksdose ${VERSION}: a cookie register that maintains itself
                              Before the go-live: scan a local build or a preview, and
                              fail only when something is stored without consent
   keksdose update            Add the last findings to the register as proposals
-  keksdose notice [--lang de|en] [--format md|html|json]
+  keksdose notice [--lang <code>] [--format md|html|json]
                              Print the cookie table for the privacy notice
   keksdose notice --write    Store the table in all configured languages
+  keksdose language <code>   Write the file for one more language, for example fr, with
+                             every text to translate. What is filled in stays
   keksdose consent-config    Generate the banner's config from the register
   keksdose gtm audit [--container <export.json>]
                              Check the consent requirement of every tag
@@ -152,8 +155,8 @@ async function compare(settings: Settings): Promise<FindingsFile> {
     // A copy of the site (a local build, a preview) says nothing about what the site itself still stores.
     const state = observation.target ? (previous ?? { schema: 'keksdose/state@1', lastHealthyScan: null, misses: {} }) : nextState(observation, register, previous);
     file.findings.push(...diffItems(observation, register, state, loadKnowledge(settings.knowledge), settings.goneAfter));
-    const notice = noticeFindings(observation, register, settings.languages, data.has('notice.json') ? data.read<NoticeFile>('notice.json', '') : null, settings.noticeCredit);
-    file.findings.push(...notice.findings);
+    const notice = noticeFindings(observation, register, settings.languages.filter((lang) => settings.words.get(lang)?.notice), data.has('notice.json') ? data.read<NoticeFile>('notice.json', '') : null, settings.noticeCredit, settings.words);
+    file.findings.push(...notice.findings, ...translationFindings(register, settings));
     file.blindSpots.push(...notice.blindSpots);
     if (data.has('consent-config.json') && toJson(makeConsentConfig(register, settings).config) !== toJson(data.read('consent-config.json', ''))) {
       file.findings.push({
@@ -262,22 +265,41 @@ async function runGtm(settings: Settings, task: 'audit' | 'recipe', file?: strin
 
 function runNotice(settings: Settings, options: { lang?: string | undefined; format?: string | undefined; write?: boolean | undefined }): number {
   const register = readRegister(settings);
-  const { data, languages, noticeCredit: credit } = settings;
+  const { data, noticeCredit: credit, words } = settings;
   if (options.write) {
-    for (const lang of languages) data.writeText(`notice.${lang}.md`, noticeMarkdown(noticeRows(register, lang), lang, credit));
-    data.write('notice.json', noticeFile(register, languages, credit));
+    const languages = spoken(settings, 'notice');
+    for (const lang of languages) data.writeText(`notice.${lang}.md`, noticeMarkdown(noticeRows(register, lang, words), lang, credit, words));
+    data.write('notice.json', noticeFile(register, languages, credit, words));
     warnUnconfirmed(register);
+    warnSilent(settings, languages);
     out(`Notice written: ${languages.map((lang) => `notice.${lang}.md`).join(', ')} and notice.json in ${data.dir}.`);
     return EXIT.ok;
   }
-  const lang = options.lang ?? languages[0]!;
-  if (lang !== 'de' && lang !== 'en') throw new UsageError('--lang is "de" or "en".');
-  const rows = noticeRows(register, lang);
+  const lang = options.lang ?? settings.languages[0]!;
+  if (!words.has(lang)) throw new UsageError(`--lang is one of ${[...words.keys()].join(', ')}. Another language has to be in "languages" of the config first.`);
+  const rows = noticeRows(register, lang, words);
   const format = options.format ?? 'md';
-  if (format === 'md') out(noticeMarkdown(rows, lang, credit));
-  else if (format === 'html') out(noticeHtml(rows, lang, credit));
+  if (format === 'md') out(noticeMarkdown(rows, lang, credit, words));
+  else if (format === 'html') out(noticeHtml(rows, lang, credit, words));
   else if (format === 'json') out(toJson(rows));
   else throw new UsageError('--format is "md", "html" or "json".');
+  return EXIT.ok;
+}
+
+/** A language of the site that was left out because its texts are not complete. */
+function warnSilent({ languages }: Settings, written: string[]): void {
+  const silent = languages.filter((lang) => !written.includes(lang));
+  if (silent.length) note(`Left out, because texts are missing: ${silent.map(languageName).join(', ')}. ${silent.map((lang) => `"keksdose language ${lang}"`).join(' and ')} writes what is to be filled in.`);
+}
+
+function runLanguage({ data, languages }: Settings, lang: string | undefined): number {
+  if (!isLanguage(lang)) throw new UsageError('Usage: keksdose language <code>, for example "keksdose language fr".');
+  if (BUILT_IN.has(lang)) throw new UsageError(`${languageName(lang)} comes with the package. Single texts of the banner are changed in "consent.texts" of the config.`);
+  const name = `language.${lang}.json`;
+  const file = languageFile(lang, data.has(name) ? data.read<LanguageFile>(name, '') : null);
+  data.write(name, file);
+  const open = Object.values(file.texts).filter(({ text }) => !text.trim()).length;
+  out(`Written: ${data.path(name)}. ${open ? `${open} texts are still empty. "en" is the original, "text" is yours to fill in.` : 'Every text is filled in.'}${languages.includes(lang) ? '' : ` Add "${lang}" to "languages" in the config.`}`);
   return EXIT.ok;
 }
 
@@ -287,6 +309,7 @@ function runConsentConfig(settings: Settings): number {
   settings.data.write('consent-config.json', config);
   out(`Consent config written: ${settings.data.path('consent-config.json')}. Version ${config.version}, categories: ${config.categories.join(', ')}.`);
   warnUnconfirmed(register);
+  warnSilent(settings, config.languages!);
   if (unclassified.length) note(`${unclassified.length} items are not classified and are not in the banner, so nobody can agree to them: ${unclassified.map((entry) => entry.pattern).join(', ')}.`);
   // The two hints below are about a question, and this site asks none.
   if (config.inform) return EXIT.ok;
@@ -312,7 +335,7 @@ async function main(argv: string[]): Promise<number> {
   if (values.version) return out(VERSION), EXIT.ok;
   if (values.help) return out(HELP), EXIT.ok;
   const configFile = values.config ?? 'keksdose.config.json';
-  const command = positionals.slice(0, 2).join(' ');
+  const command = positionals[0] === 'language' ? 'language' : positionals.slice(0, 2).join(' ');
 
   if (command === 'kb lookup') {
     const name = positionals[2];
@@ -344,6 +367,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'update') return runUpdate(settings);
   if (command === 'gtm audit' || command === 'gtm recipe') return runGtm(settings, command === 'gtm audit' ? 'audit' : 'recipe', values.container);
   if (command === 'consent-config') return runConsentConfig(settings);
+  if (command === 'language') return runLanguage(settings, positionals[1]);
   if (command === 'notice') return runNotice(settings, values);
   if (command === 'run') {
     // Before the scan, not after it: a missing register is not worth minutes of scanning.

@@ -229,6 +229,8 @@ Before the release, scan a local production build (`next build`, `next start`), 
 npx keksdose run --target http://localhost:3000
 ```
 
+`npx keksdose check --target http://localhost:3000` does the same and fails only for what is stored without consent. That is the command for your pull requests, see section 8.
+
 Do not run it against the live address yet. The config already says that the site has the banner, the live site does not have it before the release, and a scan that cannot open the banner's settings ends as unhealthy.
 
 What is found there is written as if it had been found on `site`, so it fits the register made for the live site. The counters stay as they were: they are the tool's memory of how many healthy scans in a row a registered item has been missing, and a local build says nothing about that. The same works for a preview address. The run visits the site as a new visitor, after "reject all", after "accept all", and with each category on its own. What you want to see: no `LEAK`, and after the review of the register, no findings at all. The first run always has one finding that is no fault of the site: the banner's own cookie, `keksdose_consent`, is `NEW`, because it did not exist when the register was made. Run `npx keksdose update`, confirm that entry as necessary, run `npx keksdose consent-config` and `npx keksdose notice --write` again, and then the run again.
@@ -239,6 +241,14 @@ After the release, run `npx keksdose run` once against the live address.
 
 ## 8. Every day
 
-Copy [action/keksdose.yml](../action/keksdose.yml) to `.github/workflows/`. Its first lines say what to switch on.
+Copy [action/keksdose.yml](../action/keksdose.yml) to `.github/workflows/`. Its first lines say what to switch on. It has two jobs: `cookies` scans the live site every day, and `before-go-live` checks a build on every pull request. For the second one, three lines have to fit your site. This is what they are for a Next.js site:
 
-**pnpm, with the app in a subfolder.** Adapt the copy, not the original: `pnpm/action-setup` before `actions/setup-node` with `cache: pnpm`; `pnpm install --frozen-lockfile` for `npm ci`; `pnpm exec` for `npx`; `defaults: run: working-directory: <the app's folder>` on the job; and the app's folder in front of `.keksdose/state.json` in both cache steps, because their `path` counts from the repository's root. Written for www.handfrai.com on 2026-12-28; it has not run on GitHub yet.
+```yaml
+BUILD: npm run build
+START: npm start
+ADDRESS: http://localhost:3000
+```
+
+For a static export, `START` is a small web server for the folder `out`, for example `python3 -m http.server 3000 --directory out`.
+
+**pnpm, with the app in a subfolder.** Adapt the copy, not the original: `pnpm/action-setup` before `actions/setup-node` with `cache: pnpm`; `pnpm install --frozen-lockfile` for `npm ci`; `pnpm exec` for `npx`; `defaults: run: working-directory: <the app's folder>` on both jobs; and the app's folder in front of `.keksdose/state.json` in both cache steps, because their `path` counts from the repository's root. Written for www.handfrai.com on 2026-12-28; it has not run on GitHub yet.

@@ -89,6 +89,8 @@ export function summary({ site, before, after, findings, languages }: { site: st
     '',
     'Merging puts these files into the repository. It confirms nothing by itself, and visitors see a change only after the site is deployed.',
     '',
+    'If GitHub shows "Approve workflows to run" at the bottom, look at the changed files and click it. Before that, the checks of the site have not run on this pull request.',
+    '',
   ].join('\n');
 }
 

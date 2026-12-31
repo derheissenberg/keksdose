@@ -136,9 +136,36 @@ It fails when the build stores something without the consent it needs, when the 
 
 What it cannot see: a tag you publish in Tag Manager, because that goes live without a pull request, and everything a local build leaves out. If your site loads its analytics only with a setting from the host (an environment variable, for example), the build on GitHub needs that setting too, or the check looks at a site without analytics and passes.
 
-The check also runs on the daily run's own pull request, once somebody has approved its workflows. As long as the site still has the leak that this pull request reports, the check fails there too. Put the repair on the same branch.
+The check also runs on the daily run's own pull request, once somebody has approved its workflows ([next section](#the-sites-checks-on-the-daily-pull-request)). As long as the site still has the leak that this pull request reports, the check fails there too. Put the repair on the same branch.
 
 A failed check stops nobody from merging, unless you make it a required check in the settings of the repository. That decision is yours.
+
+## The site's checks on the daily pull request
+
+**They do not start by themselves.** The daily run opens its pull request with `GITHUB_TOKEN`, the key GitHub gives every workflow for the length of one job. GitHub creates the runs of your other checks for such a pull request, and holds them until a person with write access clicks "Approve workflows to run" at the bottom of the pull request. The same happens again each time the daily run pushes to it. This is GitHub's rule, so that workflows do not start each other without end: [GITHUB_TOKEN](https://docs.github.com/en/actions/concepts/security/github_token), read on 2026-12-31. I have not seen it on a pull request of Keksdose yet.
+
+**I recommend to leave it like that.** It costs a click on a pull request that a person reads anyway, needs no secret, and nothing a workflow has written runs before somebody has looked at it. The text of the pull request reminds you. If you make a check required, GitHub does not let you merge before the click.
+
+**If the checks have to start by themselves,** use a GitHub App of your own. This is a proposal that I have not tried, and it is yours to set up:
+
+1. Create a GitHub App for your account, without a webhook, with two repository permissions: Contents and Pull requests, both "Read and write". Install it on the site's repository only.
+2. Store its client ID as the repository variable `APP_CLIENT_ID` and its private key as the secret `APP_PRIVATE_KEY`.
+3. In the job `cookies` of your copy of the workflow, give the checkout `persist-credentials: false`, and put this step in front of "Propose the changes":
+
+   ```yaml
+         - uses: actions/create-github-app-token@v3
+           id: app
+           if: steps.run.outputs.code == '1'
+           with:
+             client-id: ${{ vars.APP_CLIENT_ID }}
+             private-key: ${{ secrets.APP_PRIVATE_KEY }}
+             permission-contents: write
+             permission-pull-requests: write
+   ```
+
+4. In "Propose the changes", add `env: { GH_TOKEN: "${{ steps.app.outputs.token }}" }`, and `gh auth setup-git` as the first line of its script, so that `git` uses the same key. The job itself then needs `contents: read` only.
+
+The price: the private key is a secret that does not expire, and whoever has it can write to the repository. Protect `main`, so that the App cannot push there either. A personal access token would work too. I advise against it: it acts as you, and often reaches further than one repository. `pull_request_target` is no way around this: it runs with the rights of the main branch and does not test the change.
 
 ## What the crawl does not see
 

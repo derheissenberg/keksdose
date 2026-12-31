@@ -2,6 +2,10 @@
 
 What changed for somebody who uses Keksdose. Newest first.
 
+## 0.8.1
+
+- The text of the daily pull request reminds you that GitHub holds the site's checks back until somebody clicks "Approve workflows to run". Why this is so, why I recommend to leave it, and the way with a GitHub App of your own: [docs/how-the-crawl-works.md](docs/how-the-crawl-works.md).
+
 ## 0.8.0
 
 - The text of the daily pull request starts with four short sections: what is new and from whom, what the pull request changes, what you decide, and what is left to do on the site. The report in detail follows.

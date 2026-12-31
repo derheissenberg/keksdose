@@ -35,7 +35,7 @@ const CONSENT_CONFIG = path.join(HERE, 'consent-config.gated.json');
 const DAY = 86400;
 const SITES = ['leaky', 'gated', 'empty', 'broken'];
 const SHOPS = ['leaky', 'gated'];
-const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null, plant: null, says: null });
+const newFlags = () => ({ drop: new Set(), extra: false, down: false, lang: 'long', version: null, layout: null, moved: false, missing: new Set(), script: null, plant: null, says: null, note: false, place: null, unlinked: false });
 const flags = Object.fromEntries(SITES.map((s) => [s, newFlags()]));
 let hits = [];
 
@@ -76,6 +76,9 @@ function control(u, res) {
     if (q.has('moved')) f.moved = q.get('moved') === '1';
     if (q.has('missing')) f.missing = new Set(q.get('missing').split(',').filter(Boolean));
     if (q.has('says')) f.says = q.get('says').replace(/[<>&]/g, '') || null;
+    if (q.has('note')) f.note = q.get('note') === '1';
+    if (q.has('place')) f.place = ['defer', 'behind'].includes(q.get('place')) ? q.get('place') : null;
+    if (q.has('unlinked')) f.unlinked = q.get('unlinked') === '1';
     if (q.has('plant')) f.plant = /^[\w-]+$/.test(q.get('plant')) ? q.get('plant') : null;
     if (q.has('script')) f.script = q.get('script') || null;
     return json(res, { ok: true, site, flags: { ...f, drop: [...f.drop], missing: [...f.missing] } });
@@ -115,13 +118,23 @@ function consentSnippet() {
   // Without the flag the config names no layout. It names the privacy notice and the imprint, so the script's
   // default is the dialog that locks the page.
   if (flags.gated.layout) config.layout = flags.gated.layout;
-  return `<script>window.keksdoseConfig = ${JSON.stringify(config)};</script>\n<script src="/keksdose/keksdose-consent.js"></script>`;
+  // The switch "note": the shop as it is before anything needs consent. It informs, and nothing holds its script up.
+  if (flags.gated.note) {
+    config.categories = ['necessary'];
+    config.items = config.items.filter((item) => item.category === 'necessary' && item.pattern !== 'keksdose_consent');
+    config.inform = true;
+    delete config.gtm;
+  }
+  const how = flags.gated.note || flags.gated.place === 'defer' ? ' defer' : '';
+  // The switch "place": a file of somebody else in front of the consent script. It stores nothing.
+  const before = flags.gated.place === 'behind' ? `<script src="${at('tracker', '/early.js')}"></script>\n` : '';
+  return `${before}<script>window.keksdoseConfig = ${JSON.stringify(config)};</script>\n<script${how} src="/keksdose/keksdose-consent.js"></script>`;
 }
 
 function page(site, lang, title, body) {
   const head = site === 'leaky' ? tagManagerSnippet('GTM-FXLEAKY') : site === 'gated' ? consentSnippet() : '';
   const nav = NAV[site].map((href) => `<a href="${href}">${href === '/' ? 'Start' : href.slice(1)}</a>`).join(' ');
-  const footer = site === 'gated' ? '<a href="#" data-keksdose-open>Cookie-Einstellungen</a>' : '';
+  const footer = site === 'gated' && !flags.gated.unlinked ? '<a href="#" data-keksdose-open>Cookie-Einstellungen</a>' : '';
   const script = SHOPS.includes(site) ? '<script src="/site.js"></script>' : '';
   return `<!doctype html>
 <html lang="${lang}">
@@ -289,6 +302,7 @@ function tagManager(containerId) {
 
 function tracker(u, res) {
   const p = u.pathname;
+  if (p === '/early.js') return js(res, '\n');
   if (p === '/gtm.js') {
     const id = u.searchParams.get('id');
     if (!CONTAINERS[id]) return notFound(res);

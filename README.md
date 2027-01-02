@@ -4,7 +4,7 @@
 
 Keksdose is a bot that crawls your website every day. Afterwards it compares what it found with your cookie register, the file in your repository that lists everything your site stores on a visitor's device, and proposes an update when something changed. Then it writes a report, in case the consent banner, Google Tag Manager or the privacy notice need a change. You decide what gets merged.
 
-I built it for my own websites. It has been running on [stefanheissenberg.de](https://www.stefanheissenberg.de) since 2026-12-28. A second site of mine, www.handfrai.com, is prepared and not released yet. This is version 0.1, and there is no promise of support.
+I built it for my own websites. It has been running on [stefanheissenberg.de](https://www.stefanheissenberg.de) since 2026-12-28 and on [handfrai.com](https://www.handfrai.com) since 2026-12-29. This is version 0.1, and there is no promise of support.
 
 ![The consent banner that comes with Keksdose, in English: one category, two identical buttons, and below them the optional line "Powered by Keksdose"](docs/preview/label-light.png)
 
@@ -53,9 +53,9 @@ Today it fits a site like mine. This is what has been run and what has not:
 |---|---|
 | Framework | The only guide is for Next.js with the App Router. The banner itself is one script and two lines in the `<head>`, and the tests run it on plain HTML pages, but nobody has installed it on another framework yet |
 | Tag Manager | It is built for a site that loads its tags through Google Tag Manager. Without one the banner still asks and remembers, and your own scripts have to wait for the answer themselves. [docs/contracts.md](docs/contracts.md) lists what a page can rely on for that |
-| A site with nothing to ask | A site that stores only necessary things gets no banner: only the cookie table, the legal links and the daily check. My second site is of this kind |
+| A site with nothing to ask | A site that stores only necessary things gets no banner: only the cookie table, the legal links and the daily check. If you want, a note on the first visit says what is stored and asks nothing (`consent.inform`). My second site, handfrai.com, is of this kind and shows the note |
 | Languages | The banner and the cookie table speak German and English and nothing else. The German texts say "Sie" |
-| The daily check | It is a workflow for GitHub Actions in a repository that installs with npm. Anywhere else you run `npx keksdose run` on your own schedule and act on its exit code |
+| The daily check | It is a workflow for GitHub Actions in a repository that installs with npm. My second site runs it with pnpm, and the guide says what to change for that. Anywhere else you run `npx keksdose run` on your own schedule and act on its exit code |
 | Node | Built and tested on Node 24. `package.json` allows 22 and newer, but nobody has run it on 22 |
 
 ## Set it up
@@ -103,18 +103,19 @@ The line "Powered by Keksdose 🍪" below the buttons is off by default. `"credi
 
 ## What is proven and what is not
 
-Proven, as of 2026-12-28:
+Proven, as of 2026-12-28 where no other date is given:
 
 - `npm run check` passes: 157 unit tests and 66 acceptance tests against a small test site that ships with this repository. The banner has 60 tests of its own, 46 unit tests and 14 acceptance tests, and they also pass in Firefox and in WebKit.
 - On the day it went live on my site, 62 end-to-end checks passed against the live site, in three browser engines, at phone and desktop width, in English and German.
 - The daily check is switched on in my site's repository on GitHub. Its first run, which I started by hand, loaded 11 pages in 4 consent states, found 3 stored items and had no findings.
+- A site that asks nobody works live: handfrai.com, since 2026-12-29. Its daily check ran five times on GitHub from 2026-12-30 to 2027-01-02, once started by hand and four times by itself. Every run loaded all 19 pages and had no findings.
 
 Not proven yet:
 
 - The daily check has not opened a real pull request on GitHub yet. I still have to plant a test tag and watch it speak up, and then see it stay quiet for 14 days.
 - Nobody has tried the banner in real Safari, on a real phone or with a screen reader. The tests use Playwright's browsers.
 - It has only run on Next.js 16 with the App Router, and only on Node 24. React 18 and other frameworks are untested.
-- The second site is not released. Everything about a site that asks nobody is proven on a local build of it and in the tests, and not yet on a live site.
+- When a site that only shows the note gets its first entry that needs consent, the banner asks instead. That is proven in the tests, and not yet on a live site.
 - The reader for a Tag Manager export was built from Google's documentation and never compared with a real export.
 - No lawyer has read any of this.
 

@@ -8,7 +8,7 @@ For the App Router, with my own site, stefanheissenberg.de, as the worked exampl
 
 Work on a branch. Sections 1 to 5 go out as one release, because a banner without the cookie table, or a table without the banner, is half a fix. Section 6, Tag Manager, can follow the release when the banner offers one category, because the banner keeps Tag Manager out of the page until a visitor agrees. With more than one category it belongs before the release: Tag Manager loads as soon as analytics or marketing is allowed, and the tags of every other category must still wait. My own site was released with one category and without the change in Tag Manager.
 
-**A second site, 2026-12-28.** www.handfrai.com is Next.js 16.4.6 as a static export in a pnpm workspace, without Tag Manager. What differs there is marked "pnpm", "static export" and "a site that asks nobody" below, and was done as written, up to the proof on a local build; the site is not released. The whole run: [integrate-with-an-agent.md](integrate-with-an-agent.md).
+**A second site, 2026-12-28.** www.handfrai.com is Next.js 16.4.6 as a static export in a pnpm workspace, without Tag Manager. What differs there is marked "pnpm", "static export" and "a site that asks nobody" below, and was done as written. The site has been live with it since 2026-12-29, and since 2026-12-30 it also shows the note of `consent.inform`. The whole run: [integrate-with-an-agent.md](integrate-with-an-agent.md).
 
 ## 1. Install
 
@@ -241,4 +241,4 @@ After the release, run `npx keksdose run` once against the live address.
 
 Copy [action/keksdose.yml](../action/keksdose.yml) to `.github/workflows/`. Its first lines say what to switch on.
 
-**pnpm, with the app in a subfolder.** Adapt the copy, not the original: `pnpm/action-setup` before `actions/setup-node` with `cache: pnpm`; `pnpm install --frozen-lockfile` for `npm ci`; `pnpm exec` for `npx`; `defaults: run: working-directory: <the app's folder>` on the job; and the app's folder in front of `.keksdose/state.json` in both cache steps, because their `path` counts from the repository's root. Written for www.handfrai.com on 2026-12-28; it has not run on GitHub yet.
+**pnpm, with the app in a subfolder.** Adapt the copy, not the original: `pnpm/action-setup` before `actions/setup-node` with `cache: pnpm`; `pnpm install --frozen-lockfile` for `npm ci`; `pnpm exec` for `npx`; `defaults: run: working-directory: <the app's folder>` on the job; and the app's folder in front of `.keksdose/state.json` in both cache steps, because their `path` counts from the repository's root. Written for www.handfrai.com on 2026-12-28; it has run there on GitHub every day since 2026-12-30.

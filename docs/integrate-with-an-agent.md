@@ -2,7 +2,7 @@
 
 I installed Keksdose on my own sites together with a coding agent, and you can do the same. The agent does the nine steps of the [README](../README.md#set-it-up) and stops where a decision is yours, because some of these steps are statements about your site and nobody else can make them.
 
-This page is written from two installations. The first one, stefanheissenberg.de, is a Next.js site with Google Tag Manager and the banner. Keksdose has been live there since 2026-12-28. The second one, www.handfrai.com, is a static export in a pnpm workspace that stores only things of its own. It is prepared up to the proof on a local build and is not released yet. What nobody has tried stands at the end.
+This page is written from two installations. The first one, stefanheissenberg.de, is a Next.js site with Google Tag Manager and the banner. Keksdose has been live there since 2026-12-28. The second one, www.handfrai.com, is a static export in a pnpm workspace that stores only things of its own. Keksdose has been live there since 2026-12-29. What nobody has tried stands at the end.
 
 ## What stays with you
 
@@ -54,6 +54,8 @@ My second site stores a cache, two databases and two settings, all of them its o
 - It keeps the cookie table on the privacy page, the legal links on every page and the daily check.
 - `"notice": { "url": "/privacy", "credit": true }` puts "Powered by Keksdose 🍪" below the table, where the banner's label would have no place. With `{ "url": "https://…" }` in place of `true` the name is a link.
 - Only the first visit is scanned, because there is no answer to give. When an entry is ever filed as needing consent, the daily report shows it as a `LEAK` on the first visit, and then the site needs the banner.
+
+Since 2026-12-30 my second site also tells its visitors what it stores, with a note on the first visit that asks nothing. For that `consent.adapter` is `"keksdose"` with `"inform": true`, and the site does load the script. Closing the note stores a sixth item, `keksdose_info` in local storage, and I confirmed that one as necessary too. Details: [contracts.md](contracts.md).
 
 ## The prompt
 
@@ -121,7 +123,7 @@ Always name `LAUNCH_SITE` and, before a release, `LAUNCH_TARGET`. Without them t
 - **With pnpm, a new pack means a new install.** The lockfile holds the checksum of the archive, so after packing again `pnpm install --frozen-lockfile` refuses until the tool is installed again.
 - **The site's own rules catch things.** On my second site a rule that no page may scroll sideways turned the cookie table into a list. The agent runs the site's own checks before and after, and every claim it makes gets a test in the site's own suite.
 
-Before the release of the first site the local proof showed no findings, and after the release 62 end-to-end checks passed against the live site. The second site has its local proof and is not released yet.
+Before the release of the first site the local proof showed no findings, and after the release 62 end-to-end checks passed against the live site. The second site had no findings in its local proof either, and none in the first five runs of its daily check on the live site, from 2026-12-30 to 2027-01-02.
 
 ## After the setup: an agent on the daily report
 
@@ -135,7 +137,6 @@ No daily job runs them yet. Keksdose itself calls no language model, so a health
 ## What nobody has tried
 
 - The prompt exactly as it is printed here. An earlier version of it was run once, by a test agent on a small site made for it on 2026-12-28. The installation it ended with was good, but the prompt did not carry it there by itself, and this version is the answer to what it found.
-- The release of the second site, and the daily check in its repository.
-- The banner inside a static export, and its inline config under a content security policy that allows scripts by their hash.
+- The banner that asks, inside a static export and under a content security policy that allows scripts by their hash. The note runs that way on my second site.
 - Pages behind a login.
 - npm or yarn workspaces, and any framework but Next.js.

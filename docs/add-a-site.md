@@ -10,7 +10,7 @@ Every site keeps its own things in its own repository, as on stefanheissenberg.d
 |---|---|
 | `keksdose.config.json` | The address, the crawl, the legal pages, the Tag Manager container |
 | `.keksdose/register.json` | Every cookie and stored item, with a person's decision on each |
-| `.keksdose/consent-config.json`, `notice.*` | Generated from the register: the banner's config and the cookie table. A site that asks nobody has no `consent-config.json` |
+| `.keksdose/consent-config.json`, `notice.*` | Generated from the register: the banner's config and the cookie table. A site that asks nobody and shows no note has no `consent-config.json` |
 | `vendor/keksdose-<version>.tgz` | The tool, packed from this repository, as long as it is not on npm |
 | `.github/workflows/keksdose.yml` | The daily check, copied from `action/keksdose.yml` |
 
@@ -33,4 +33,4 @@ After the release come the launch tests on the live site, the daily check, a pla
 
 ## My second site
 
-www.handfrai.com was prepared on 2026-12-28 up to the proof on a local build. It is not released yet. It is a static export in a pnpm workspace without Tag Manager, and it stores only things of its own, so it gets no banner. What differed there is in the two guides under "pnpm", "a static export" and "a site that asks nobody". The tool changed in three places for it, each of them general: `notice.credit`, names that differ only in their digits as one line in the blind spots, and launch tests for a site that asks nobody.
+www.handfrai.com was prepared on 2026-12-28 and has been live with Keksdose since 2026-12-29. Its daily check has run on GitHub since 2026-12-30. It is a static export in a pnpm workspace without Tag Manager, and it stores only things of its own, so it asks nobody. Since 2026-12-30 a note on the first visit says what is stored, with one button that closes it (`consent.inform`). What differed there is in the two guides under "pnpm", "a static export" and "a site that asks nobody". The tool changed in four places for it, each of them general: `notice.credit`, names that differ only in their digits as one line in the blind spots, launch tests for a site that asks nobody, and the note.
